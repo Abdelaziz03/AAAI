@@ -570,6 +570,10 @@ def _macros_des_bancs(e: dict) -> dict:
         "SynLPPeriodes": lp["periodes"], "SynLPGraines": lp["graines"], "SynLPTypes": lp["types"], "SynLPPart": lp["part"],
         "SynLPPrior": pourcent(lpr["Prior mean, never updated"]["part"], 1), "SynLPGlouton": pourcent(lpr["Greedy (posterior mean)"]["part"], 1),
         "SynLPTS": pourcent(lpr["Posterior sampling (TS-LP)"]["part"], 1),
+        "SynLPTSMieux": lp["ts_mieux"],
+        "SynLPTSMin": pourcent(lpr["Posterior sampling (TS-LP)"]["part_min"], 1), "SynLPTSMax": pourcent(lpr["Posterior sampling (TS-LP)"]["part_max"], 1),
+        "SynLPGloutonMin": pourcent(lpr["Greedy (posterior mean)"]["part_min"], 1), "SynLPGloutonMax": pourcent(lpr["Greedy (posterior mean)"]["part_max"], 1),
+        "SynLPPriorMin": pourcent(lpr["Prior mean, never updated"]["part_min"], 1), "SynLPPriorMax": pourcent(lpr["Prior mean, never updated"]["part_max"], 1),
         "SynConfEpisodes": nombre(cf["episodes"]), "SynConfTours": nombre(cf["tours"]), "SynConfHorsListe": nombre(cf["hors_liste"]),
         "SynConfDansListe": nombre(cf["dans_liste"]), "SynConfExecutees": nombre(cf["hors_liste_executees"]), "SynConfExceptions": nombre(cf["exceptions"]),
         "SynConfDepassements": nombre(cf["depassements"]), "SynConfReplis": nombre(cf["replis"]), "SynConfRefus": nombre(cf.get("refus", 0)),
@@ -644,7 +648,8 @@ def _tableaux(e: dict, c: dict) -> dict:
         "t_boucle_suivi": _lignes((r["tour"], nombre(r["acceptees"]), pourcent(r["justesse"], 1), nombre(r["revues"], 1), nombre(r["validees"]), nombre(r["appels"])) for r in e["boucle"]["suivi"]),
         "t_exactitude": _lignes((nombre(r["types"]), nombre(r["composants"]), nombre(r["secondes"], 2), r["partages"]) for r in e["exactitude"]["rangs"]),
         "t_tampon": _lignes((r["loi"], pourcent(r["ecart"], 1), pourcent(r["stock"]), pourcent(r["stock_borne"])) for r in e["tampon"]["rangs"]),
-        "t_apprentissage_lp": _lignes((r["politique"], pourcent(r["part"], 1), nombre(r["testees"])) for r in e["apprentissage_lp"]["rangs"]),
+        "t_apprentissage_lp": _lignes((r["politique"], pourcent(r["part"], 1), f"{pourcent(r['part_min'], 1)} to {pourcent(r['part_max'], 1)}", nombre(r["testees"]))
+                                      for r in e["apprentissage_lp"]["rangs"]),
     }
 
 

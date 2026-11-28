@@ -45,10 +45,31 @@ suffire dans des domaines très réglementés ; rien ne dit qu'un centre de rép
 - Les papiers `kdd/` et `icaps/` portent sur deux couches différentes du même système (connaissance, planification)
   pour ne pas se recouvrir. Ni l'un ni l'autre ne doit reprendre le manuscrit de revue s'il est en relecture.
 
+## État des deux brouillons
+
+| | `kdd/` | `icaps/` |
+|---|---|---|
+| Fichiers | `document.tex`, `annexe.tex` | `document.tex`, `supplement_document.tex` |
+| Pages | contenu sur 8 pages, 14 en tout avec références et annexe | 8 pages plus références ; supplément de 13 pages |
+| Sujet | la couche de connaissance : acheter les faits manquants, mesurer les sources, modèle privé et agents | la planification : un prix de l'heure, borne fluide, apprentissage des rendements, information achetée dans la limite de sa valeur |
+| Résultats | essais synthétiques ; la section « Deployment and post-launch results » n'est faite que de passages à écrire | essais synthétiques ; un passage à écrire pour le terrain |
+| Auteurs | emplacements `[Author 1]`, `[Organisation]` à remplir | anonyme |
+
+Les deux brouillons ont été écrits par des agents puis relus ligne à ligne ; leurs affirmations sur le code ont été
+vérifiées, et des tests contrôlent qu'ils compilent, tiennent dans la limite de pages, n'emploient que des chiffres
+et des références qui existent, et ne présentent aucune valeur de démonstration comme un résultat
+(`tests/test_papiers_conference.py`). Ils n'ont pas eu de relecture contradictoire indépendante, et **aucun humain
+n'a relu les démonstrations**.
+
+Les passages en rouge « To write after the run on site data » sont à écrire par vous ; chercher `\apres{`.
+
 ## La bibliographie
 
 `kdd/references.bib` et `icaps/references.bib` portent, dans la note de chaque entrée, son niveau de vérification :
-notice vue dans un extrait de recherche, ou citée de mémoire. Aucune n'a été rapprochée de l'article lui-même.
+notice vue dans un extrait de recherche, ou citée de mémoire. Aucune n'a été rapprochée de l'article lui-même. Ces
+notes s'impriment dans la liste des références des deux PDF : c'est voulu, pour qu'aucune référence non vérifiée ne
+passe inaperçue. Supprimer le champ `note` d'une entrée une fois qu'elle est vérifiée. La vérification en ligne
+prévue n'a pas pu être menée à son terme (plafond de recherche, puis plafond de dépense).
 
 ## Commandes
 

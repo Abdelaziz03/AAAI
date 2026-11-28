@@ -1,0 +1,371 @@
+% Appendix of the KDD draft: proofs, disposition model, simulator and further synthetic tables, reproducibility.
+% Input by document.tex after the bibliography.
+
+% ======================================================================================================================
+\section{Proofs}\label{app:proofs}
+
+Proposition~\ref{prop:class} is proved in Appendix~\ref{app:model}, after the full statement of the disposition
+model.
+
+\subsection{Lemma~\ref{lem:budget} (budget invariant)}
+By induction on the paid actions made for $j$, over all runs. Before the first one, $S_j=0\le\bar e_j$. A paid
+action $a$ is performed only if the stake is known and $e_j(\pi)\ge S_j+\phi_a$ for the belief $\pi$ held at that
+moment; after it the cumulative cost is $S_j+\phi_a\le e_j(\pi)$, and $e_j(\pi)\le\bar e_j$ because $\pi$ is a
+probability vector, $v\ge0$ and $v(\hors)=0$. A model call that finds the server unavailable is logged at cost zero,
+so it does not change $S_j$. Every other action, including a retrieval that fails and a model answer that a guard
+rejects, is charged, and is charged only after having passed the test; a failed retrieval is tried again at a later
+run only if it passes the test again. Since $S_j$ is read from the journal, the invariant holds across runs. If
+$\bar e_j<\min_a\phi_a$ then
+$e_j(\pi)<\phi_a\le S_j+\phi_a$ for every action and every belief, and if the stake is unknown the test is not
+evaluated as true: in both cases no paid action is performed. Summing $S_j\le\bar e_j$ over the components gives the
+bound on total spending. \qed
+
+\subsection{Proposition~\ref{prop:screen} (soundness of the screen) and Remark~\ref{rem:martingale}}
+Let the true class be $c$. Under Assumption~\ref{as:noerror}, whatever the procedure observes and decides, its gain
+over leaving the class unestablished is $G\le\pos{\Delta_j(c)}$, and $\pos{\Delta_j(c)}\le M_jv(c)$ by
+Proposition~\ref{prop:class}, since $M_jv(c)\ge0$. Taking the expectation under $\pi$ gives
+$\E_\pi[G]\le M_j\sum_c\pi(c)v(c)=e_j(\pi)$. (i) The expected net value is $\E_\pi[G]-\E_\pi[\Phi]\le
+e_j(\pi)-\E_\pi[\Phi]<0$. (ii) A procedure that begins with action $a$ has $\Phi\ge\phi_a$. If its expected net
+value is positive, then $\phi_a\le\E_\pi[\Phi]<\E_\pi[G]\le e_j(\pi)$, so the test $e_j(\pi)\ge\phi_a$ admits its
+first action.
+
+For the remark, consider the model of Section~\ref{sec:fusion} with each reliability distributed according to its
+current Beta law, and a step at which one claim is added and none is merged or withdrawn. The belief $\pi_{t+1}$ is
+then the posterior given the new claim, and under the predictive distribution of that claim
+$\E[\pi_{t+1}(c)\mid\pi_t]=\pi_t(c)$ for every $c$, by the law of total probability. Since $e_j$ is linear in $\pi$,
+$\E[e_j(\pi_{t+1})\mid\pi_t]=e_j(\pi_t)$. The two rules of Section~\ref{sec:fusion} that merge the claims of two
+readers of one text, or replace a reading by a confirmed reading, are outside this model; the remark does not cover
+those steps. \qed
+
+\subsection{Lemma~\ref{lem:accept} (acceptance)}
+If the true class is $\hat c$ nothing is lost. If it is $c\ne\hat c$, the loss is at most $M_jv(c)$ by
+Assumption~\ref{as:loss}. The expected loss is therefore at most
+\[M_j\sum_{c\ne\hat c}\pi(c)\,v(c)\;\le\;(1-\pi(\hat c))\,M_j\max_{c}v(c)\;=\;R_j .\]
+A review reveals the class at cost $\phi_{\rev}$ and loses nothing else, so accepting is cheaper in expectation
+whenever $R_j<\phi_{\rev}$. If beliefs are calibrated, the probability that an accepted class is wrong, given the
+belief, is $1-\pi(\hat c)\le1-\theta$; averaging over the accepted components gives the last claim. The
+implementation restricts the maximum in $R_j$ to the classes of probability at least $0.01$ and to $\hat c$; the
+classes left out weigh less than $0.01$ each, so the bound on the expected loss changes by at most
+$0.01\,n\,\bar e_j$. When the stake is unknown the economic condition cannot be evaluated and only the probability
+threshold applies; the lemma then gives only its last claim. \qed
+
+\subsection{Proposition~\ref{prop:rate} (identification rate)}
+Let $k_c$ be the number of assertions that name $c$. If $C_j=c$, the probability of the $K$ assertions is
+$r^{k_c}q^{K-k_c}$, which with a uniform prior gives a posterior proportional to $(r/q)^{k_c}$. Since $r>q$ if and
+only if $r>1/n$, the most probable class is the most
+named when $r>1/n$ and the least named when $r<1/n$. Let $c^\ast$ be the true class and $c'\ne c^\ast$. Then
+$D=k_{c^\ast}-k_{c'}=\sum_{i\le K}X_i$ with independent $X_i$ equal to $+1$, $-1$, $0$ with probabilities $r$, $q$,
+$1-r-q$. If $r>q$, for every $\lambda\ge0$,
+\[\Pb(D\le0)\le\E\big[e^{-\lambda D}\big]=\big(re^{-\lambda}+qe^{\lambda}+1-r-q\big)^K ,\]
+and the choice $e^{\lambda}=\sqrt{r/q}\ge1$ gives $\big(1-r-q+2\sqrt{rq}\big)^K=\varrho^K$. If $r<q$, the same
+computation with $-D$ bounds $\Pb(D\ge0)$ by $\varrho^K$. The most probable class differs from $c^\ast$, or ties with
+another, only if $D\le0$ (respectively $D\ge0$) for some $c'$; the union over the $n-1$ other classes gives
+\eqref{eq:rate}. Solving $(n-1)\varrho^K\le\delta$ shows that $K\ge\ln((n-1)/\delta)/\ln(1/\varrho)$ assertions
+suffice for an error probability of at most $\delta$; the numbers quoted after the proposition are the smallest
+such $K$ for $\delta=0.02$. \qed
+
+\subsection{Proposition~\ref{prop:strata} (stratified estimation)}
+Under simple random sampling without replacement of $k_s$ claims among the $n_s$ of stratum $s$, of which $n_sr_s$
+are right, $y_s$ is hypergeometric with mean $k_sr_s$. (i) The expectation of the stratified estimator is
+$\sum_sn_sr_s/n=r$. (ii) The expectation of the pooled estimator minus $r$ is
+\[r_{\sA}\Big(\frac{k_{\sA}}{k}-\frac{n_{\sA}}{n}\Big)+r_{\sQ}\Big(\frac{k_{\sQ}}{k}-\frac{n_{\sQ}}{n}\Big)
+=(r_{\sA}-r_{\sQ})\Big(\frac{k_{\sA}}{k}-\frac{n_{\sA}}{n}\Big),\]
+because $k_{\sQ}/k-n_{\sQ}/n=-(k_{\sA}/k-n_{\sA}/n)$. The review stratum is over-represented among the validations
+when $k_{\sA}/k<n_{\sA}/n$, and the bias is then negative if $r_{\sQ}<r_{\sA}$. (iii) The claims of stratum $s$ that
+are not validated number $n_s-k_s$, of which $n_sr_s-y_s$ are right; the expected number of right ones is
+$(n_s-k_s)r_s$, which is also the expectation of $(n_s-k_s)\,y_s/k_s$. Summing over the strata and dividing by
+$\sum_s(n_s-k_s)$ gives the claim. \qed
+
+Two remarks on the hypotheses. A validation is made per component, not per claim. The statement applies as it is to
+a source type that makes at most one claim per component, such as the rule or the reading of the description; when a
+component can carry several claims of one type, as with several retrieved documents, the sample of claims is a
+cluster sample and the estimator is a ratio estimator, unbiased only approximately. And the implementation shrinks
+each stratum mean towards the declared prior \eqref{eq:estimate}, which trades a bias that vanishes as $k_s$ grows
+for a lower variance when $k_s$ is small.
+
+\subsection{Design invariant of the agents (Section~\ref{sec:agents})}
+(i) The pilot's answer is parsed as one JSON object that names a tool. A name outside the list returns an error
+message without executing anything; arguments other than those declared for the tool are dropped before the call;
+an exception raised inside a tool is turned into a readable error. The tools are functions of the system: they have
+no access to a shell, and none to the network other than through the acquisition chain of Section~\ref{sec:chain}.
+(ii) After the writer's last call, a program extracts the numerals of the note and of the evidence. Digits attached
+to letters are not numerals. A numeral of the note with $d$ decimals is \emph{grounded} if some numeral $x$ of the
+evidence, or $100x$, lies within $0.5\times10^{-d}$ of it. The warning at the head of the note lists exactly the
+numerals of the note, other than integers below ten, that are not grounded, and is absent if and only if there is
+none. The reviewer's reservations are appended after this check and are not covered by it. (iii) Unavailability of
+the model, an unreadable answer twice in a row, or exhaustion of the turns ends the pilot with no finding; the fixed
+plan then calls the tools not yet called and the template note is used. The same happens if the writer cannot be
+reached. \qed
+
+\subsection{Held-out adoption (Section~\ref{sec:agents})}
+Let the test set contain $n_T$ parts drawn independently from a population of parts and independently of the batch
+and selection sets, and let scores lie in $[0,1]$. The returned instruction is a function of the batch and selection
+sets and of the models' answers on them. Given what the search saw, the paired differences of scores between the
+returned and the starting instruction on the $n_T$ test parts are therefore independent, lie in $[-1,1]$ and have
+mean $\Delta$, the difference of the expected scores of the two instructions on a part of the population. The
+one-sided inequality of Hoeffding \cite{hoeffding1963} gives
+$\Pb(\hat\Delta-\Delta\ge\epsilon)\le\exp(-2n_T\epsilon^2/2^2)=\exp(-n_T\epsilon^2/2)$. If $\Delta<-\epsilon$,
+adoption requires $\hat\Delta\ge0$, hence $\hat\Delta-\Delta>\epsilon$. The search starts an iteration only if the
+reading calls already made plus those the iteration can make stay within $B$, each pair (instruction, example) is
+evaluated once, and the test evaluates two instructions on $n_T$ parts: at most $B$ reading calls for the search and
+$2n_T$ for the test. In the implementation the split is drawn at random within each class, so that every set sees
+every class; the statement then holds for the population with the class proportions of the test set. \qed
+
+% ======================================================================================================================
+\section{The disposition model and the stake bound}\label{app:model}
+
+\paragraph{Instance.} A unit of type $i\in\cI$ contains $n_{ij}$ copies of component $j\in\cJ_i$. A plan
+$s=(s_j)_{j\in\cJ_i}$ gives each component a disposition $s_j\in\{\Rd,\Sd,0\}$: reuse, sorted recycling, leave. A
+unit can be left closed (level 0), opened roughly (level 1, enough to sort) or opened carefully (level 2, needed to
+reuse): the level of a plan is $\ell(s)=2$ if it reuses a component, $1$ if it reuses none and sorts one, and $0$
+otherwise. Opening a unit of type $i$ to level $\ell$ takes $a_{i\ell}\ge0$ hours, with $a_{i0}=0$; a copy of $j$
+takes $t_{j\Rd}$ hours to extract and test, $t_{j\Sd}$ hours to sort and $t_{j0}=0$. An operator hour on type $i$
+costs $w_i\ge0$. For component $j$ of type $i$, let $q_{ij}$ be the probability that an extracted copy passes its
+test, $\bar v_j$ the value of a reused copy, $\kappa_j$ its transport cost, $m_j$ the mass of a copy, $p_j$ the
+recycler's price per kilogram for its class, and $\tau$ the cost per kilogram of bulk treatment (negative if the
+contractor pays). The values per copy before labour are
+\begin{align*}
+\rho_{ij\Rd}&=q_{ij}\,\bar v_j+(1-q_{ij})\,m_jp_j+\tau m_j-\kappa_j,\\
+\rho_{ij\Sd}&=m_j\,(p_j+\tau),\qquad\rho_{ij0}=0 :
+\end{align*}
+a copy that fails its test is sold by the kilogram, and every copy taken out of the unit avoids the bulk treatment.
+A plan has labour content and margin
+\[h_{is}=a_{i\,\ell(s)}+\sum_{j}n_{ij}\,t_{js_j},\qquad g_{is}=\sum_{j}n_{ij}\,\rho_{ijs_j}-w_i\,h_{is},\]
+and the plan that leaves every component has $h=g=0$. Problem \eqref{eq:P} maximises the total margin under the
+hours available. It is always feasible and bounded.
+
+\paragraph{The state $\nul_j$.} When the class of $j$ is not established, $j$ has no price: the disposition $\Sd$ is
+removed for $j$, a copy that fails its test returns to the bulk stream, and
+$\rho_{ij\Rd}=q_{ij}(\bar v_j+\tau m_j)-\kappa_j$. The difference between the two expressions of $\rho_{ij\Rd}$ is
+$(1-q_{ij})\,m_j(p_j+\tau)$. When the mass $m_j$ is unknown the stake is unknown (Definition~\ref{def:stake}) and no
+paid action is taken.
+
+\paragraph{Proof of Proposition~\ref{prop:class}.} Fix a price $p$ for $j$ and let $x$ be optimal for it. Map every
+plan $s$ to the plan $s'$ obtained by replacing the disposition $\Sd$ of $j$, if $s$ uses it, by $0$; $s'$ is a
+plan of the problem in state $\nul_j$. Its level does not rise: it stays 2 if a component is reused, stays 1 if
+another component is sorted, and otherwise falls to 0, where the opening time is zero. Its hours do not increase,
+since sorting and opening times are nonnegative. Give $s'$ the quantity that $x$ gives to the plans mapped to it:
+the result $x'$ processes $N_i$ units of each type within $H$ hours, so it is feasible in state $\nul_j$. Compare
+the margins per unit of type $i$. A plan that sorted $j$ loses $n_{ij}m_j(p+\tau)$ minus the labour saved. A plan
+that reused $j$ loses $n_{ij}(1-q_{ij})\,m_j(p+\tau)$, by the difference computed above. Other plans lose nothing.
+Each loss is at most $n_{ij}m_j\pos{p+\tau}$, and $\sum_sx_{is}=N_i$, so
+\begin{align*}
+V(\nul_j)\;\ge\;\sum_{i,s}g_{is'}\,x_{is}\;&\ge\;V(p)-\sum_{i}N_in_{ij}\,m_j\pos{p+\tau}\\
+&=\;V(p)-N^{c}_j\,m_j\pos{p+\tau},
+\end{align*}
+where $g_{is'}$ is the margin of the plan $s'$ in state $\nul_j$.
+For $c\in\cC$, $\Delta_j(c)$ is $V(p(c))-V(\nul_j)$ plus the gain on the $N^{r}_j$ copies replaced in repairs, at
+most $m_jv(c)$ each, hence $\Delta_j(c)\le(N^{c}_j+N^{r}_j)\,m_jv(c)=M_jv(c)$; and $\Delta_j(\hors)=0=M_jv(\hors)$.
+Taking the expectation under $\pi$ gives the first inequality of \eqref{eq:class}, and the second holds because
+$\pi$ is a probability vector with $v(\hors)=0$. Conversely, let $p+\tau\ge0$. Every plan of the problem in state
+$\nul_j$ is a plan of the problem with the price, with the same hours and a margin at least as large, since a plan
+that reuses $j$ gains $n_{ij}(1-q_{ij})\,m_j(p+\tau)\ge0$ and the others are unchanged. So $V(p)\ge V(\nul_j)$, and
+the gain on the copies replaced in repairs is nonnegative because not sorting them is allowed. \qed
+
+% ======================================================================================================================
+\section{Simulator and further synthetic results}\label{app:simul}
+
+Everything in this appendix is synthetic.
+
+\paragraph{Parameters of the simulator.} No macro holds these values: they are the default arguments of the
+simulator class (\texttt{erc/bancs.py}, class \texttt{Monde}) and are copied here. The reference list has eight
+classes, with prices 8, 5, 3, 2, 1, 0.5, 0.2 and 0.05 per kilogram, and the bulk treatment costs 0.25 per kilogram;
+with the value $\hors$, $n=9$. The true class of a component is uniform on the list. Its annual mass in kilograms is
+$\exp(Z)$ with $Z$ normal of mean $-2.5$ and standard deviation $2$. The rule fires on 60\% of the components and is
+then right with probability 0.80. The reader of descriptions is right with probability 0.70. Retrieval returns a
+manufacturer's declaration, which states a class, for 15\% of the components, and the declaration is right with
+probability 0.95; for each of the others it returns a document with probability 0.70. The reader of documents is
+right with probability 0.85 and the yes/no check is correct with probability 0.85. A wrong answer is uniform on the
+other classes of the list. Every component is a purchased part with a manufacturer's reference, so that retrieval is
+always allowed. The declared priors are those of the column ``Declared'' of Table~\ref{tab:sources}, each with the
+weight of four observations. The stand-in for the language model returns the answers drawn in advance; no language
+model is involved.
+
+\paragraph{Effort by fifth of stake.} Table~\ref{tab:chain} reports a separate run of the chain, on one synthetic
+bill of materials of \SynChainePieces{} components with the same price list, mass law and source reliabilities, in
+which the answers of the sources are drawn during the run. The chain makes \SynChaineAppels{} model calls, against
+\SynChaineExhaustif{} for a pipeline that would make three model calls on every component (\SynChaineEconomie{}
+fewer), for a total cost of \SynChaineCout{} against a total stake ceiling of \SynChaineEnjeu. The highest ratio of
+the spending on a component to its ceiling is \SynChaineRatio, below one as Lemma~\ref{lem:budget} requires. The
+chain accepts \SynChaineAcceptees{} classes without review, of which \SynChaineJustesse{} are right, sends
+\SynChaineRevue{} components to a person, and leaves \SynChaineLaissees. The accepted components carry
+\SynChaineEnjeuAcceptees{} of the total ceiling and those sent to review \SynChaineEnjeuRevue. Effort follows stake:
+in the top fifth, \SynChaineHautTraites{} of the components are settled automatically or sent to a reviewer; in the
+bottom fifth, \SynChaineBasLaissees{} are left, at an average cost of \SynChaineBasCout{} per component, and nobody
+is asked.
+
+\begin{table*}[t]
+\caption{The acquisition chain on one synthetic bill of materials of \SynChainePieces{} components, by fifth of the
+components ranked by stake ceiling (first fifth: highest). Columns: fifth; its share of the total stake ceiling;
+median ceiling in the fifth; calls to the simulated model per component; acquisition cost per component; shares of
+the fifth's components that are accepted without review, sent to human review, or left without a
+class.}\label{tab:chain}
+\centering
+\begin{tabular}{@{}crrrrrrr@{}}
+\toprule
+ & Share of & Median & Model calls & Cost per & & Sent to & \\
+Fifth & total stake & ceiling & per component & component & Accepted & review & Left \\
+\midrule
+\corps{t_chaine}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{\genere/fig_politiques.pdf}
+\caption{Net value of five of the policies of Table~\ref{tab:policies}, as a share of the value of the oracle, on
+synthetic bills of materials: mean over the seeds (bar and number) and range over the seeds (line). Reviewing every
+component, whose net value is negative, is not drawn.}\label{fig:policies}
+\Description{Horizontal bar chart of the net value of five acquisition policies as a percentage of the oracle
+value, with a line showing the range over seeds for each policy.}
+\end{figure}
+
+\paragraph{Policies.} Figure~\ref{fig:policies} draws the last two columns of Table~\ref{tab:policies}.
+
+\paragraph{Quality of the belief.} Table~\ref{tab:ablation} gives the full results of the experiment of
+Section~\ref{sec:ablation}. The first two rows use no reliability model: the most reliable source alone, with its
+declared reliability as confidence, and a majority vote, with the share of votes as confidence and ties broken
+towards the most reliable source. The validations used to learn the reliabilities are drawn at random among
+components that are not test components, and carry no reason.
+
+\begin{table*}[t]
+\caption{Quality of the belief on \SynAblEssai{} synthetic test components, when the reader of descriptions repeats
+the rule with probability \SynAblCopie. Columns: method; number of randomly drawn validations used to learn the
+reliabilities; accuracy of the most probable class; Brier score and expected calibration error (ECE) of its
+probability; share of components whose probability reaches $\theta=\SeuilAcceptation$; accuracy among
+those.}\label{tab:ablation}
+\centering
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Method & Validations & Accuracy & Brier & ECE & Share accepted at $\theta$ & Accuracy among accepted \\
+\midrule
+\corps{t_fusion_ablation}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+\paragraph{The identification bound against simulation.} Table~\ref{tab:rate} compares the bound \eqref{eq:rate}
+with the simulated error of the rule of Proposition~\ref{prop:rate}, for \SynFusionClasses{} classes. The bound
+holds throughout and is conservative by up to an order of magnitude, the price of the union over classes. It is
+vacuous for one or three assertions of a mediocre source, which is the regime in which the chain sends a component
+to review and does not accept it.
+
+\begin{table}[t]
+\caption{Probability that the most probable class is not the true one after $K$ independent assertions of a source
+of known reliability $r$ (\SynFusionClasses{} classes, ties counted as errors, \SynFusionEssais{} simulated cases per
+row). Columns: reliability; number of assertions; simulated error; bound
+\eqref{eq:rate}.}\label{tab:rate}
+\centering
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$r$ & $K$ & Simulated error & Bound \eqref{eq:rate} \\
+\midrule
+\corps{t_fusion}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The bias formula against simulation.} Take a source type with \SynStrateNacc{} claims in the audit
+stratum, of accuracy \SynStrateRacc, and \SynStrateNfile{} in the review stratum, of accuracy \SynStrateRfile; its
+accuracy is \SynStrateVraie. An audit validates \SynStrateKacc{} of the former at random and the reviewers
+\SynStrateKfile{} of the latter. Over repeated draws the pooled estimator averages \SynStrateEnsemble{}
+(Proposition~\ref{prop:strata} predicts \SynStrateAttendu), with a root-mean-square error of \SynStrateEqmEnsemble;
+the stratified estimator averages \SynStrateStrates, with a root-mean-square error of \SynStrateEqmStrates. In this
+configuration, where the two strata differ widely and each is sampled a few dozen times, stratifying wins on both
+counts. In the closed loop of Section~\ref{sec:loop}, where an audit stratum mean rests on fewer validations, it
+removes the bias and does not reduce the error.
+
+\paragraph{Reliabilities learned in the closed loop.} Table~\ref{tab:sources} gives, for each source type, the
+reliability learned after the \SynBoucleTours{} rounds of Section~\ref{sec:loop}, with validations kept by stratum or
+pooled, next to the true accuracy of its claims and to the declared prior. Table~\ref{tab:sourcesfile} is its
+counterpart when a review costs \SynFileCoutRevue{} and the audit draws \SynFileSondage{} components per round. In
+Table~\ref{tab:sources} the largest gap between a learned reliability and the true accuracy is that of the source
+type with the fewest claims, a reading confirmed by a check.
+
+\begin{table*}[t]
+\caption{Reliability of each source type after \SynBoucleTours{} rounds of the synthetic closed loop (means over
+\SynBoucleGraines{} seeds). Columns: source type; number of its claims; true accuracy of these claims; declared
+prior; reliability learned with validations kept by stratum; reliability learned with validations
+pooled.}\label{tab:sources}
+\centering
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Source type & Claims & True accuracy & Declared prior & Stratified estimate & Pooled estimate \\
+\midrule
+\corps{t_boucle}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Reliability of each source type after \SynBoucleTours{} rounds of the synthetic closed loop, second regime
+(review cost \SynFileCoutRevue, audit of \SynFileSondage{} components per round). Columns as in
+Table~\ref{tab:sources}: source type; number of its claims; true accuracy; declared prior; stratified estimate;
+pooled estimate.}\label{tab:sourcesfile}
+\centering
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Source type & Claims & True accuracy & Declared prior & Stratified estimate & Pooled estimate \\
+\midrule
+\corps{t_boucle_file}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ======================================================================================================================
+\section{Reproducibility}\label{app:repro}
+
+\paragraph{Software.} The system is one Python package with four required dependencies (numerical arrays, data
+frames, spreadsheet reading, plotting). It runs offline. The language model is optional and is reached through a
+local chat-completions endpoint. Table~\ref{tab:map} maps the paper to the modules and to the tests that check them.
+
+\paragraph{Commands.} \texttt{python -m erc.papier -{}-demo} recomputes every number, table body and figure of this
+paper and writes them to the folder from which this document reads them; nothing in that folder is typed by hand.
+Without \texttt{-{}-demo} the command runs on the data of the installation and writes to a folder that is never
+versioned. \texttt{python -m erc.composition} runs the acquisition chain and writes the review and audit page.
+\texttt{python -m erc.agent} runs the system end to end and writes the decision note, the evidence and the journal
+of the agents; with \texttt{-{}-sans-modele} it runs the fixed plan. \texttt{python -m erc.modele -{}-optimiser}
+runs the instruction search. \texttt{python -m pytest tests} runs the test suite.
+
+\paragraph{Seeds and environment.} The synthetic experiments use fixed seeds, and each policy comparison draws the
+answers of the sources once per world. The synthetic numbers of this draft were last computed with Python
+\EnvPython, NumPy \EnvNumpy, pandas \EnvPandas{} and SciPy \EnvScipy, on \EnvSysteme{} with \EnvCoeurs{} cores
+(\EnvProcesseur). They involve no language model and no network access.
+\ifnum\DonneesDemo=1\relax The case-study values of this draft (Tables~\ref{tab:case} and~\ref{tab:casesources})
+are those of the fictional demonstration data shipped with the package. \fi
+
+\paragraph{What the tests check.} The fusion formula \eqref{eq:fusion} on hand-computed cases, including claims of
+one type, verdicts and values outside the list; the two strata, including a component left for want of stake that
+must fall in the audit stratum; the bias formula of Proposition~\ref{prop:strata} and the bound \eqref{eq:rate}
+against simulation; the budget invariant of Lemma~\ref{lem:budget} on simulated bills of materials and the absence
+of a second payment at a second run; the acceptance rule; the absence of any internal identifier or description in
+outgoing queries, and of any model output in a request; the refusal of a server that is neither local nor declared;
+the grounding check against a stand-in model that invents numbers; and containment against a stand-in model that
+answers anything.
+
+\paragraph{Language model.} \apres{the model identifiers and versions, their quantisation and licence, the serving
+software, the decoding parameters, and the prompts in force, including the reading instruction before and after the
+search.}
+
+\paragraph{Availability.} \apres{the statement on code and data availability agreed with the organisation.}
+
+\begin{table*}[t]
+\caption{Map from the paper to the implementation. Columns: part of the paper; module of the package; test file.}\label{tab:map}
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Paper & Module & Tests \\
+\midrule
+Claims, fusion, reliabilities by strata (\S\ref{sec:base}--\ref{sec:reliab}) & \texttt{cortex} & \texttt{test\_composition} \\
+Chain, budget, acceptance, outward queries (\S\ref{sec:chain}, \ref{sec:confidentiality}) & \texttt{composition} & \texttt{test\_composition} \\
+Review and audit page & \texttt{composition\_outil} & \texttt{test\_composition\_outil} \\
+Stake bound and exact values (\S\ref{sec:setting}) & \texttt{information} & \texttt{test\_information} \\
+Self-hosted model, trust policy (\S\ref{sec:agents}) & \texttt{modele} & \texttt{test\_modele} \\
+Instruction search & \texttt{gepa} & \texttt{test\_gepa} \\
+Agents, containment, grounding & \texttt{agent} & \texttt{test\_agent} \\
+Synthetic experiments (\S\ref{sec:eval}) & \texttt{bancs}, \texttt{papier} & \texttt{test\_bancs}, \texttt{test\_papier} \\
+\bottomrule
+\end{tabular}
+\end{table*}

@@ -1,0 +1,803 @@
+% =====================================================================================================================
+% Supplementary material of the ICAPS 2027 draft (anonymised). WORKING DRAFT FOR THE AUTHORS, see the notes at the top
+% of document.tex. Compile through supplement.tex (demonstration data) or supplement_site.tex (the site's data).
+% The statements are restated here with the numbers they carry in the paper (Propositions 1 to 6, Lemma 1, Remark 1,
+% Assumptions 1 to 4, Definition 1, Tables 1 to 3): if the paper is renumbered, renumber here by hand.
+% Nothing numeric is typed here except the constants of the instance generators (Section C), which are read from
+% erc/bancs.py and erc/papier.py; if those files change, Section C must be updated.
+% =====================================================================================================================
+\providecommand{\genere}{../genere}
+\documentclass[letterpaper,10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,graphicx,xcolor}
+\usepackage[round,authoryear]{natbib}
+\input{../commun}
+
+% ---- notation (the same macros as in document.tex)
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\cJ}{\mathcal{J}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathsf{R}}
+\newcommand{\Sd}{\mathsf{S}}
+\newcommand{\nul}{\varnothing}
+\newcommand{\pos}[1]{(#1)^{+}}
+\newcommand{\Dual}{\mathsf{D}}
+
+% ---- a statement of the paper, restated with the number it carries there
+\newenvironment{enonce}[2]{\par\medskip\noindent\textbf{#1 (#2).}\ \itshape}{\par\medskip}
+\newenvironment{preuve}{\par\noindent\emph{Proof.}\ }{\hfill$\square$\par\medskip}
+
+\renewcommand{\thesection}{\Alph{section}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\belowcaptionskip}{5pt}
+\bibpunct{(}{)}{;}{a}{}{,}
+
+\title{\textbf{Supplementary Material\\[2pt] \large Disposition Planning under a Labour Budget:
+One Price, a Fluid Diagnostic, and Information Worth Buying}}
+\author{Anonymous submission}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent This supplement contains: (A) the proofs of every statement of the paper; (B) additional tables and
+figures; (C) the parameters of the instance generators, the commands that regenerate every number, and a description
+of the test suite; (D) a note for the authors on the use of generative AI. As in the paper, \emph{every experiment is
+synthetic}; the only table that is not synthetic (Table~\ref{tab:demo}) shows fictional demonstration data and is
+flagged as such.
+
+\section{Proofs}\label{sec:proofs}
+
+\subsection{Model and notation}\label{sec:recall}
+
+We recall the model of Section~3 of the paper. $\cI$ is the set of unit types; $\cJ_i$ the components of a unit of
+type $i$, with $n_{ij}\ge1$ copies of $j$; $\cD$ the set of dispositions, with $0\in\cD$ (leave); $\cL=\{0,\dots,L\}$
+the access levels; $\ell_d$ the level that disposition $d$ requires, with $\ell_0=0$; $\cS_i=\cD^{\cJ_i}$ the plans of
+type $i$ and $s^0$ the plan that leaves every component. The data of a period are the units $N_i\ge0$, the hours
+$H\ge0$, the opening times $a_{i\ell}\ge0$ with $a_{i0}=0$, the times $t_{jd}\ge0$ and values $\rho_{ijd}$ per copy
+with $t_{j0}=\rho_{ij0}=0$, and the hourly costs $w_i\ge0$. For a plan $s\in\cS_i$,
+\begin{equation}\label{eq:s-plan}
+\ell(s)=\max_{j\in\cJ_i}\ell_{s_j},\qquad h_{is}=a_{i\,\ell(s)}+\sum_{j\in\cJ_i}n_{ij}\,t_{js_j},\qquad
+g_{is}=\sum_{j\in\cJ_i}n_{ij}\,\rho_{ijs_j}-w_i\,h_{is},
+\end{equation}
+so that $h_{is^0}=g_{is^0}=0$. The disposition problem is
+\begin{equation}\tag{P}\label{eq:s-P}
+V(N,H)=\max_{x\ge0}\ \sum_{i\in\cI}\sum_{s\in\cS_i}g_{is}\,x_{is}\quad\text{s.t.}\quad
+\sum_{s\in\cS_i}x_{is}=N_i\ \ \forall i\in\cI,\qquad \sum_{i\in\cI}\sum_{s\in\cS_i}h_{is}\,x_{is}\le H .
+\end{equation}
+It is feasible ($x_{is^0}=N_i$) and bounded ($0\le x_{is}\le N_i$). For $\mu\ge0$,
+$\varphi_i(\mu)=\max_{s\in\cS_i}(g_{is}-\mu h_{is})$ and $\omega_i=w_i+\mu\ge0$. From \eqref{eq:s-plan},
+\begin{equation}\label{eq:s-reduced}
+g_{is}-\mu h_{is}=-\omega_i\,a_{i\,\ell(s)}+\sum_{j\in\cJ_i}n_{ij}\big(\rho_{ijs_j}-\omega_i\,t_{js_j}\big),
+\end{equation}
+and $\varphi_i(\mu)\ge g_{is^0}-\mu h_{is^0}=0$.
+
+In the repair-centre instance, $\cD=\{\R,\Sd,0\}$ with $\ell_\R=2$ and $\ell_\Sd=1$, and
+\begin{equation}\label{eq:s-values}
+\rho_{ij\R}=q_{ij}\,\bar v_j+(1-q_{ij})\,m_jp_j+\tau m_j-\kappa_j,\qquad \rho_{ij\Sd}=m_j\,(p_j+\tau).
+\end{equation}
+When the class of $j$ is not established (state $\nul_j$), sorting $j$ is not available and
+\begin{equation}\label{eq:s-noprice}
+\rho_{ij\R}=q_{ij}\,(\bar v_j+\tau m_j)-\kappa_j .
+\end{equation}
+
+\subsection{Proposition 1 and Remark 1}
+
+\begin{enonce}{Proposition 1}{pricing by access level}
+Under Assumption~1 (nested access: $0=a_{i0}\le a_{i1}\le\dots\le a_{iL}$), for every $i$ and $\mu\ge0$,
+\begin{equation}\label{eq:s-pricing}
+\varphi_i(\mu)=\max_{\ell\in\cL}\Big\{-\omega_i\,a_{i\ell}+\sum_{j\in\cJ_i}\ \max_{d:\,\ell_d\le\ell}\
+n_{ij}\big(\rho_{ijd}-\omega_i\,t_{jd}\big)\Big\}.
+\end{equation}
+The pricing problem of a type is solved in $O(|\cJ_i|\,|\cD|\,L)$ operations.
+\end{enonce}
+
+\begin{preuve}
+Write $G_i(\ell)$ for the term in braces. The inner maximum is over a nonempty set, since $\ell_0=0\le\ell$.
+
+($\le$) Let $s$ be any plan and $\ell=\ell(s)$. Every $s_j$ satisfies $\ell_{s_j}\le\ell$, so
+$n_{ij}(\rho_{ijs_j}-\omega_it_{js_j})$ is at most the inner maximum for $j$, and by \eqref{eq:s-reduced}
+$g_{is}-\mu h_{is}\le G_i(\ell)\le\max_{\ell'}G_i(\ell')$.
+
+($\ge$) Fix $\ell$ and let $s^\ell$ pick, for each $j$, a maximiser of the inner problem. Then $\ell(s^\ell)\le\ell$,
+hence $a_{i\,\ell(s^\ell)}\le a_{i\ell}$ by Assumption~1, and since $\omega_i\ge0$, \eqref{eq:s-reduced} gives
+$g_{is^\ell}-\mu h_{is^\ell}\ge G_i(\ell)$. Therefore $\varphi_i(\mu)\ge\max_\ell G_i(\ell)$.
+
+For each of the $L+1$ levels and each component, the inner maximum takes at most $|\cD|$ comparisons, which gives
+the count.
+\end{preuve}
+
+\paragraph{Assumption~1 is needed.} Take one component with one copy, the three dispositions of the repair-centre
+instance, $\omega_i=1$, $a_{i1}=10$ and $a_{i2}=1$ (a rough opening longer than a careful one), and reduced values
+$\rho_{ij\Sd}-\omega_it_{j\Sd}=5$ and $\rho_{ij\R}-\omega_it_{j\R}=0$. The three plans have reduced margins $0$
+(leave), $-10+5=-5$ (sort) and $-1+0=-1$ (reuse), so $\varphi_i(\mu)=0$. The right-hand side of \eqref{eq:s-pricing}
+is $\max\{0,\,-10+5,\,-1+\max(0,5,0)\}=4$: at level~2 it lets the component be sorted while charging only the careful
+opening, although the plan that sorts induces level~1 and pays $a_{i1}$.
+
+\begin{enonce}{Remark 1}{two levels, without Assumption~1}
+In the repair-centre instance write $\Psi^{d}_j=n_{ij}(\rho_{ijd}-\omega_it_{jd})$ for $d\in\{\R,\Sd\}$. Then
+$\varphi_i(\mu)=\max\{0,\,T^1_i,\,T^2_i\}$ with
+\[
+T^1_i=-\omega_ia_{i1}+\sum_{j}\pos{\Psi^{\Sd}_j},\qquad
+T^2_i=-\omega_ia_{i2}+\sum_{j}\max\big(\Psi^{\R}_j,\Psi^{\Sd}_j,0\big)-\min_{j}\pos{\max(\Psi^{\Sd}_j,0)-\Psi^{\R}_j}.
+\]
+\end{enonce}
+
+\begin{preuve}
+Partition the plans by induced access level and use \eqref{eq:s-reduced}.
+
+\emph{Level 0.} Only $s^0$, of reduced margin $0$.
+
+\emph{Level 1.} These plans sort a nonempty set $U$ of components and reuse none; their reduced margin is
+$-\omega_ia_{i1}+\sum_{j\in U}\Psi^{\Sd}_j$. If some $\Psi^{\Sd}_j\ge0$, the maximum over nonempty sets is attained by
+$U=\{j:\Psi^{\Sd}_j\ge0\}$ and equals $T^1_i$. If every $\Psi^{\Sd}_j<0$, every plan of this level has a reduced margin
+below $-\omega_ia_{i1}\le0$, and $T^1_i=-\omega_ia_{i1}\le0$. In both cases the maximum of $0$ and of the reduced
+margins of the plans of level~1 is $\max\{0,T^1_i\}$.
+
+\emph{Level 2.} These plans reuse a nonempty set $W$. Let $\beta_j=\max(\Psi^{\Sd}_j,0)$ be the best value of $j$
+without reuse. The best plan with reuse set $W$ has reduced margin
+$-\omega_ia_{i2}+\sum_{j}\beta_j+\sum_{j\in W}(\Psi^{\R}_j-\beta_j)$. If some $j$ has $\Psi^{\R}_j\ge\beta_j$, the
+maximum over nonempty $W$ is attained by $W=\{j:\Psi^{\R}_j\ge\beta_j\}$ and equals
+$-\omega_ia_{i2}+\sum_j\max(\Psi^{\R}_j,\beta_j)$, while $\min_j\pos{\beta_j-\Psi^{\R}_j}=0$. Otherwise the best
+nonempty $W$ is the single component that minimises $\beta_j-\Psi^{\R}_j>0$, and the maximum is
+$-\omega_ia_{i2}+\sum_j\beta_j-\min_j(\beta_j-\Psi^{\R}_j)$ with $\beta_j=\max(\Psi^{\R}_j,\beta_j)$ for every $j$. In
+both cases the maximum over the plans of level~2 is $T^2_i$.
+
+The opening times enter only through the level actually induced, so no ordering between $a_{i1}$ and $a_{i2}$ is
+used. A disposition that is not available for a component (missing data) is given the value $-\infty$; if no component
+can be reused, the term $T^2_i$ is dropped.
+\end{preuve}
+
+\subsection{Proposition 2 and the solver}
+
+\begin{enonce}{Proposition 2}{dual and the value of an hour}
+\begin{equation}\label{eq:s-dual}
+V(N,H)=\min_{\mu\ge0}\Big\{\mu H+\sum_{i\in\cI}N_i\,\varphi_i(\mu)\Big\}.
+\end{equation}
+$V$ is concave, piecewise linear, positively homogeneous of degree one and nondecreasing in $(N,H)$. If $\mu^\ast$
+attains the minimum, then $V(N,H')\le V(N,H)+\mu^\ast(H'-H)$ for every $H'\ge0$: $\mu^\ast$ lies between the value of
+one more hour and the loss from one hour less, which coincide except at the finitely many breakpoints of
+$V(N,\cdot)$; and $\mu^\ast=0$ when some optimal solution leaves hours unused.
+\end{enonce}
+
+\begin{preuve}
+The dual of \eqref{eq:s-P}, with a free variable $\zeta_i$ for the constraint of type $i$ and $\mu\ge0$ for the
+budget, is
+\begin{equation}\label{eq:s-D}
+\min_{\zeta,\ \mu\ge0}\ \sum_{i\in\cI}N_i\,\zeta_i+\mu H\quad\text{s.t.}\quad \zeta_i+\mu\,h_{is}\ge g_{is}\ \ \forall
+i\in\cI,\ s\in\cS_i .
+\end{equation}
+Since \eqref{eq:s-P} is feasible and bounded, strong duality holds and $V(N,H)$ is the value of \eqref{eq:s-D}. For a
+given $\mu$ the constraints read $\zeta_i\ge\varphi_i(\mu)$, and since $N_i\ge0$ the minimum over $\zeta$ is attained
+at $\zeta_i=\varphi_i(\mu)$: this is \eqref{eq:s-dual}.
+
+Let $\Dual$ be the feasible set of \eqref{eq:s-D}; it does not depend on $(N,H)$. The constraint for $s=s^0$ gives
+$\zeta_i\ge0$, so $\Dual$ lies in the nonnegative orthant, contains no line, and has finitely many vertices, at
+least one. For $(N,H)\ge0$ the objective is bounded below by $0$ on $\Dual$, so its minimum is attained at a vertex:
+$V(N,H)$ is the minimum, over the vertices $(\zeta,\mu)$ of $\Dual$, of the linear functions $N^\top\zeta+\mu H$,
+whose coefficients are nonnegative. Such a minimum is concave, piecewise linear, positively homogeneous of degree one,
+and nondecreasing in each argument.
+
+Let $\mu^\ast$ attain the minimum in \eqref{eq:s-dual} for $(N,H)$. The point $(\varphi(\mu^\ast),\mu^\ast)$ is
+feasible for \eqref{eq:s-D} whatever the hours, so by weak duality, for every $H'\ge0$,
+$V(N,H')\le\mu^\ast H'+\sum_iN_i\varphi_i(\mu^\ast)=V(N,H)+\mu^\ast(H'-H)$. Dividing by $H'-H$ for $H'>H$ and for
+$H'<H$ and letting $H'\to H$ places $\mu^\ast$ between the right and the left derivative of $V(N,\cdot)$ at $H$,
+which coincide wherever this concave piecewise linear function is differentiable, that is, except at finitely many
+breakpoints. Finally, by complementary slackness, if an optimal solution of \eqref{eq:s-P} leaves hours unused then
+every optimal multiplier is zero.
+\end{preuve}
+
+\paragraph{The solver returns an optimum.} The function $\Delta(\mu)=\mu H+\sum_iN_i\varphi_i(\mu)$ is convex and
+piecewise linear, as a sum of maxima of affine functions, and $H-\sum_iN_ih_{is_i(\mu)}$ is a subgradient at $\mu$
+for any selection $s_i(\mu)$ of maximisers. If the plans selected at $\mu=0$ fit in $H$, they form a feasible
+solution of value $\sum_iN_i\varphi_i(0)=\Delta(0)\ge V(N,H)$, hence an optimal one. Otherwise the bisection keeps a
+lower price $\mu^-$ at which the selected plans use more than $H$ hours (negative subgradient, so every minimiser of
+$\Delta$ is at least $\mu^-$) and an upper price $\mu^+$ at which they fit (nonnegative subgradient, so some
+minimiser is at most $\mu^+$). Suppose that the functions $\varphi_i$ have exactly one breakpoint $\mu^\ast$ in the
+bracket, strictly inside it. A plan selected at $\mu^+$ or at $\mu^-$ is then a maximiser on a whole linear piece
+that ends at $\mu^\ast$, hence also at $\mu^\ast$. Since $\varphi_i$ is convex with slope $-h_{is_i(\mu)}$, the plan
+selected at $\mu^-$ uses at least as many hours as the plan selected at $\mu^+$. For a type whose two plans differ
+in hours, moving a unit from the plan at $\mu^+$ to the plan at $\mu^-$ adds $\delta h>0$ hours and
+$\mu^\ast\delta h$ of margin, since both plans attain $\varphi_i(\mu^\ast)$. Moving units type after type until the hours are exhausted is possible because the plans at
+$\mu^-$ use more than $H$ hours; all types but the last one moved are moved entirely, so at most one type is split.
+The resulting $x$ is feasible, uses only plans that attain $\varphi_i(\mu^\ast)$, and uses exactly $H$ hours, so its
+value is $\sum_iN_i\varphi_i(\mu^\ast)+\mu^\ast H=\Delta(\mu^\ast)\ge V(N,H)$: it is optimal and $\mu^\ast$ is an
+optimal multiplier. In floating-point arithmetic the bracket is reduced to machine precision rather than to a single
+breakpoint; the experiment on exactness (paper, Section~9) measures the resulting error against an exact solver.
+
+\subsection{Proposition 3 and rounding}
+
+\begin{enonce}{Proposition 3}{few split types; classical}
+Problem \eqref{eq:s-P} has an optimal solution in which every type with $N_i>0$ uses one plan, except at most one
+type, which uses two. In any optimal solution, every plan in use attains $\varphi_i(\mu^\ast)$ for every optimal
+multiplier $\mu^\ast$. With $M$ coupling constraints in place of the single labour budget, a feasible and bounded
+programme has an optimal solution in which at most $M$ types use more than one plan.
+\end{enonce}
+
+\begin{preuve}
+For a single budget this is the classical structure of the linear multiple-choice knapsack
+\citep{sinha1979multiple,zemel1980linear}; we give the short argument for completeness. Types with $N_i=0$ have all
+their variables equal to zero; delete them and let $\cI^+=\{i:N_i>0\}$. Add a slack
+variable to each of the $M$ coupling constraints (here $M=1$). The programme is then in standard form with
+$|\cI^+|+M$ equality constraints and nonnegative variables; being feasible and bounded it has an optimal basic
+solution, which has at most $|\cI^+|+M$ positive variables. Each type of $\cI^+$ needs at least one positive plan
+variable, which leaves at most $M$ further positive variables, hence at most $M$ types with more than one plan, and
+for $M=1$ at most one type with a second plan.
+
+For the second claim let $x$ be optimal for \eqref{eq:s-P} and $(\zeta,\mu^\ast)$ optimal for \eqref{eq:s-D}; then
+$\zeta_i=\varphi_i(\mu^\ast)$ for every $i\in\cI^+$. Dual feasibility reads
+$\zeta_i\ge g_{is}-\mu^\ast h_{is}$ for all $s$, and complementary slackness gives equality whenever $x_{is}>0$: a plan
+in use maximises $g_{is}-\mu^\ast h_{is}$ over $\cS_i$. In the plane of hours and margins, the line of slope
+$\mu^\ast$ through $(h_{is},g_{is})$ therefore supports the points of type $i$ from above, and the two plans of a
+split type lie on the same supporting line.
+\end{preuve}
+
+\paragraph{Rounding (the remark that closes the solver paragraph of the paper).} Let every $N_i$ be an integer and
+let the split type $i$ use plans $s$ and $s'$, with $h_{is}\le h_{is'}$, in quantities $x_{is}+x_{is'}=N_i$. Replacing
+$x_{is'}$ by $\lfloor x_{is'}\rfloor$ and $x_{is}$ by $N_i-\lfloor x_{is'}\rfloor$ moves less than one unit to the
+plan that uses fewer hours: the budget is still respected, every type now uses whole numbers of units, and the
+objective changes by less than $|g_{is'}-g_{is}|$. The argument holds for constraints of the form $\le$ only; a lower
+bound on an outcome can be violated by rounding down.
+
+\subsection{Proposition 4}
+
+\begin{enonce}{Proposition 4}{yield threshold}
+In the repair-centre instance with the class of $j$ established, let $\omega=w_i+\mu$ and assume
+$\bar v_j>m_jp_j$. In a unit opened to level~2, reuse is at least as good as both sorting and leaving component $j$
+if and only if
+\begin{equation}\label{eq:s-threshold}
+q_{ij}\ \ge\ q^{\dagger}_{ij}(\mu)=\frac{\kappa_j+\omega\,t_{j\R}-\min\{\omega\,t_{j\Sd},\,m_j(p_j+\tau)\}}
+{\bar v_j-m_jp_j}.
+\end{equation}
+When $t_{j\R}\ge t_{j\Sd}$ the threshold is nondecreasing in $\mu$.
+\end{enonce}
+
+\begin{preuve}
+In a unit opened to level~2 the opening time is the same whatever is done with $j$, so by \eqref{eq:s-reduced} the
+comparison is between the reduced values per copy, which by \eqref{eq:s-values} are, with indices dropped,
+$\psi^{\R}=q\bar v+(1-q)mp+\tau m-\kappa-\omega t_{\R}$, $\psi^{\Sd}=m(p+\tau)-\omega t_{\Sd}$ and $\psi^{0}=0$. The
+inequality $\psi^{\R}\ge\psi^{\Sd}$ rearranges to $q(\bar v-mp)\ge\kappa+\omega(t_{\R}-t_{\Sd})$, and
+$\psi^{\R}\ge0$ to $q(\bar v-mp)\ge\kappa+\omega t_{\R}-m(p+\tau)$. Both hold if and only if $q(\bar v-mp)$ is at
+least the larger right-hand side, which is $\kappa+\omega t_{\R}-\min\{\omega t_{\Sd},m(p+\tau)\}$; divide by
+$\bar v-mp>0$. The numerator is the maximum of two affine functions of $\omega$, of slopes $t_{\R}-t_{\Sd}\ge0$ and
+$t_{\R}\ge0$; it is therefore nondecreasing in $\omega$, hence in $\mu$.
+\end{preuve}
+
+\noindent Both hypotheses matter. If $\bar v_j<m_jp_j$ the division reverses the inequality: reuse is preferred when
+the yield is \emph{below} the ratio. If $t_{j\R}<t_{j\Sd}$, the numerator decreases in $\omega$ wherever the minimum is
+$\omega t_{j\Sd}$.
+
+\subsection{Proposition 5}
+
+A \emph{policy} observes, in each period $k$, the units on hand (the stock carried over plus the arrivals $A_k$) and
+chooses $x_k\ge0$, the number of units of each type processed with each plan, such that
+$\sum_{s}x_{k,is}$ is at most the units of type $i$ on hand and $\sum_{i,s}h_{is}x_{k,is}\le H$. Units not
+processed are kept, within any storage limit, or released to the status quo; a unit is processed at most once. The
+choice may depend on anything, including, for the purpose of the bound, future arrivals.
+
+\begin{enonce}{Proposition 5}{fluid bound and variability gap}
+Assume that the initial stock is empty, that the margins $g$ are known and constant, and that
+$\bar A=\lim_{T}\frac1T\sum_{k\le T}\E A_k$ exists. For every policy, with $x_k$ the plan it applies in period $k$,
+\begin{equation}\label{eq:s-fluid}
+\limsup_{T\to\infty}\ \frac1T\,\E\Big[\sum_{k=1}^{T}g^\top x_k\Big]\ \le\ V(\bar A,H),
+\end{equation}
+and the myopic policy satisfies
+$\frac1T\sum_{k\le T}\E\,V(A_k,H)\le V\big(\frac1T\sum_{k\le T}\E A_k,H\big)$. Hence the variability gap
+\begin{equation}\label{eq:s-gamma}
+\Gamma=V(\bar A,H)-\liminf_{T\to\infty}\ \frac1T\sum_{k\le T}\E\,V(A_k,H)\ \ge0
+\end{equation}
+bounds from above what any policy can gain per period over the myopic one. Pathwise, for every realised sequence and
+every policy, including one that knows the future,
+\begin{equation}\label{eq:s-pathwise}
+\sum_{k\le T}g^\top x_k\ \le\ T\;V\Big(\frac1T\sum_{k\le T}A_k,\ H\Big).
+\end{equation}
+\end{enonce}
+
+\begin{preuve}
+The argument is the one behind the deterministic upper bound of revenue management \citep{gallego1994optimal} and
+the Jensen inequalities of stochastic linear programming \citep{madansky1960}, written for a budget renewed each
+period.
+
+\emph{Pathwise bound.} Fix $T$ and a realised sequence, and let $\bar x=\frac1T\sum_{k\le T}x_k$ and
+$\bar A^T=\frac1T\sum_{k\le T}A_k$. With an empty initial stock, the units processed by period $T$ were received by
+period $T$ and each is processed at most once, so $\sum_s\bar x_{is}\le\bar A^T_i$ for every $i$; each period uses at
+most $H$ hours, so $\sum_{i,s}h_{is}\bar x_{is}\le H$. Adding the remaining $\bar A^T_i-\sum_s\bar x_{is}\ge0$ units to
+the plan $s^0$, which uses no hours and earns nothing, gives a feasible point of \eqref{eq:s-P} with data
+$(\bar A^T,H)$ and objective $g^\top\bar x$. Hence $g^\top\bar x\le V(\bar A^T,H)$, which is \eqref{eq:s-pathwise}.
+Nothing was assumed about what the policy knows.
+
+\emph{Bound in expectation.} The plan $x_k$ is bounded by the cumulative arrivals, which have finite means, so the
+expectations exist. Taking expectations in \eqref{eq:s-pathwise} and using the concavity of $N\mapsto V(N,H)$
+(Proposition~2) with Jensen's inequality,
+$\frac1T\E\sum_{k\le T}g^\top x_k\le\E\,V(\bar A^T,H)\le V(\E\bar A^T,H)$. Since $\E\bar A^T\to\bar A$ and $V(\cdot,H)$,
+a minimum of finitely many linear functions on the nonnegative orthant, is continuous, \eqref{eq:s-fluid} follows.
+
+\emph{Myopic policy and gap.} The myopic policy earns $V(A_k,H)$ in period $k$. By Jensen's inequality
+$\E\,V(A_k,H)\le V(\E A_k,H)$, and by concavity
+$\frac1T\sum_{k\le T}V(\E A_k,H)\le V\big(\frac1T\sum_{k\le T}\E A_k,H\big)$. Letting $T\to\infty$ and using
+continuity again gives $\liminf_T\frac1T\sum_{k\le T}\E\,V(A_k,H)\le V(\bar A,H)$, that is, $\Gamma\ge0$. For any
+policy, the long-run average gain over the myopic policy is at most
+$\limsup_T\frac1T\E\sum_{k\le T}g^\top x_k-\liminf_T\frac1T\sum_{k\le T}\E\,V(A_k,H)\le\Gamma$ by
+\eqref{eq:s-fluid}.
+\end{preuve}
+
+\paragraph{The sample gap.} With $\bar A^T$ the sample mean, $\hat\Gamma_T=V(\bar A^T,H)-\frac1T\sum_{k\le T}V(A_k,H)$
+is nonnegative by concavity. By \eqref{eq:s-pathwise}, on the observed sequence every policy, clairvoyant or not,
+earns at most $T\,V(\bar A^T,H)$, while the myopic policy earns $\sum_{k\le T}V(A_k,H)$: no policy gains more than
+$\hat\Gamma_T$ per period over the myopic one on that sequence. As an estimate of the gap it is biased downward:
+$\E\,\hat\Gamma_T=\E\,V(\bar A^T,H)-\frac1T\sum_{k\le T}\E\,V(A_k,H)\le V(\E\bar A^T,H)-\frac1T\sum_{k\le T}\E\,V(A_k,H)$,
+and the right-hand side is the finite-horizon counterpart of $\Gamma$. The sample gap is used in the role of the
+value of the stochastic solution \citep{birge1982value} and of information-relaxation bounds
+\citep{brown2010information}.
+
+\subsection{Proposition 6, Lemma 1 and the martingale remark}
+
+We recall the notation of Section~7 of the paper. $\cC$ is the recycler's list of classes and $o$ a class outside
+the list; $\pi$ is a belief over $\cC\cup\{o\}$ about the class $C_j$ of component $j$; $p(c)$ is the price of
+$c\in\cC$; $v(c)=\pos{p(c)+\tau}$ for $c\in\cC$ and $v(o)=0$. $V(p)$ is the value of \eqref{eq:s-P} when the price
+of $j$ is $p$, with the values \eqref{eq:s-values}; $V(\nul_j)$ is its value when $j$ has no price, that is, sorting
+$j$ is unavailable and \eqref{eq:s-noprice} holds; and $V(p(o))=V(\nul_j)$ by convention, a class outside the list
+having no sorted outlet. The period is a year and $M_j=m_j\sum_{i:\,j\in\cJ_i}N_in_{ij}$. The stake is
+$e_j(\pi)=M_j\sum_c\pi(c)v(c)$ and its ceiling $\bar e_j=M_j\max_{c\in\cC}v(c)$ (Definition~1). Assumption~4 (no
+gain from error) states that, whatever the class under which $j$ is handled, if its true class is $c$ the realised
+value of the programme is at most $\max\{V(p(c)),V(\nul_j)\}$.
+
+\begin{enonce}{Proposition 6}{the stake bounds the value of a class}
+For every price $p$, $V(p)-V(\nul_j)\le M_j\pos{p+\tau}$. Under Assumption~4, consider any acquisition procedure for
+$j$ started at belief $\pi$: an adaptive sequence of sensing actions of total cost $F$, followed by a decision on the
+class, and let $G$ be its gain in the value of \eqref{eq:s-P} over leaving the class unestablished. Then
+$\E_\pi[G]\le e_j(\pi)$. Consequently, (i)~a procedure with $\E_\pi[F]>e_j(\pi)$ has negative expected net value, and
+(ii)~on a component for which nothing has been spent, the test $e_j(\pi)\ge f_a$ excludes no action $a$, of cost
+$f_a$, whose expected net value is positive.
+\end{enonce}
+
+\begin{preuve}
+\emph{Bound for a given price.} Fix $p$ and let $x$ be optimal for the problem with price $p$. In every plan,
+replace the disposition $\Sd$ of $j$ by $0$. The access level of a plan does not rise: it stays~2 if a component is
+reused, stays~1 if another component is sorted, and otherwise falls to~0, where the opening time is
+$a_{i0}=0\le a_{i1}$. The times of $j$ fall from $t_{j\Sd}$ to $0$. Hours do not increase, so the new solution is
+feasible for the problem without a price, whose value is $V(\nul_j)$. Compare the margins per unit of type $i$. A
+plan that sorted $j$ loses $n_{ij}m_j(p+\tau)$ of value and saves labour: its loss is at most
+$n_{ij}m_j(p+\tau)$. A plan that reused $j$ is unchanged as a plan, and its value falls by the difference between
+\eqref{eq:s-values} and \eqref{eq:s-noprice}, which is $n_{ij}(1-q_{ij})m_j(p+\tau)$. Other plans lose nothing.
+Each loss is at most $n_{ij}m_j\pos{p+\tau}$, and at most $N_i$ units of type $i$ are processed, so
+$V(\nul_j)\ge V(p)-\sum_{i:\,j\in\cJ_i}N_in_{ij}m_j\pos{p+\tau}=V(p)-M_j\pos{p+\tau}$.
+
+\emph{Bound for a procedure.} Let $c$ be the true class. Whatever the procedure observes and decides, by
+Assumption~4 the realised value is at most $\max\{V(p(c)),V(\nul_j)\}$, so
+$G\le\pos{V(p(c))-V(\nul_j)}\le M_jv(c)$: for $c\in\cC$ by the first part, whose right-hand side is nonnegative,
+and for $c=o$ because both sides vanish. Taking the expectation over $c$ under $\pi$ gives $\E_\pi[G]\le e_j(\pi)$.
+
+\emph{Consequences.} (i) The expected net value is $\E_\pi[G]-\E_\pi[F]\le e_j(\pi)-\E_\pi[F]<0$. (ii) For a single
+action $a$ followed by any decision, $F=f_a$; if $\E_\pi[G]-f_a>0$ then $f_a<\E_\pi[G]\le e_j(\pi)$, so the test
+$e_j(\pi)\ge f_a$ is passed.
+\end{preuve}
+
+\noindent Conversely $V(p)\ge V(\nul_j)$ whenever $p+\tau\ge0$, since every plan available without the price is then
+available with it and worth at least as much. When a possible class costs more to recycle than the bulk stream
+($p(c)+\tau<0$), establishing the class can lower the value: it reveals an obligation, and the decision to establish
+it is not an economic one.
+
+\begin{enonce}{Lemma 1}{budget invariant}
+For every component $j$ and at every time, $b_j\le\bar e_j$. Consequently the total spending on a bill of materials
+is at most $\sum_j\bar e_j$ whatever the sensing actions answer; a component with $\bar e_j<\min_af_a$ triggers no
+paid action, in particular no call to a language model; and neither does a component whose stake is unknown.
+\end{enonce}
+
+\begin{preuve}
+By induction on the paid actions. Initially $b_j=0\le\bar e_j$. A paid action $a$ is performed only if the stake is
+known and $e_j(\pi)\ge b_j+f_a$ for the belief $\pi$ held at that moment; after it the cumulative cost is
+$b_j+f_a\le e_j(\pi)\le\bar e_j$, because $\pi$ is a probability vector, $v\ge0$ and $v(o)=0$. The amount $b_j$ is
+read from the journal of paid actions, so the invariant holds across runs. If $\bar e_j<\min_af_a$ then
+$e_j(\pi)\le\bar e_j<b_j+f_a$ for every action and every belief; if the stake is unknown the test is not passed.
+\end{preuve}
+
+\paragraph{The stake is a martingale along the chain.} Let $\pi_t$ be the belief after $t$ answers, and suppose that
+$\pi_t$ is the posterior distribution of $C_j$ given these answers under a joint probability model of the class and
+of the answers, and that the answers are generated by that model. Then, for every class $c$, the sequence
+$\pi_t(c)$ is a martingale: $\E[\pi_{t+1}(c)\mid\text{answers up to }t]=\pi_t(c)$, whichever action is chosen next
+as a function of the past. Since $e_j$ is linear in $\pi$,
+$\E[e_j(\pi_{t+1})\mid\text{answers up to }t]=e_j(\pi_t)$. The statement is about a correctly specified model; the
+simulated sensing actions of Section~9 satisfy it only approximately, since the reliabilities used by the belief are
+themselves estimated.
+
+\subsection{The design invariant of the executor}
+
+The invariant of Section~8 of the paper is a property of a code path, established by inspection and by tests, not a
+mathematical statement about language models.
+
+\emph{(i) Containment.} The answer of the model is parsed as one object naming a tool. A name outside the list is
+answered by an error message and executes nothing. Arguments other than those declared for the tool are dropped; the
+declared ones are the name of a computation step, the name of a result table and a number of lines, and a value that
+does not exist yields an error message. No tool takes a command, a file path or a network address. An exception
+raised by a tool is caught and returned to the model as a message. The loop over turns has a fixed maximal length.
+
+\emph{(ii) Numerals.} After the last model call, a program extracts the numerals of the note and of the tool
+outputs and computes the set of numerals of the note, other than integers below ten, that match no numeral of the
+outputs, a match being an equality, at the number of decimals written in the note, with a numeral of the outputs or with
+one hundred times a numeral of the outputs. A note whose first version fails is rewritten once by the model with the list of offending
+numerals. The warning at the head of the issued note lists exactly the set computed on the final text, and is absent
+if and only if that set is empty.
+
+\emph{(iii) Fallback.} If the model is unavailable, answers unreadably twice in a row or exhausts its turns, the
+tool-selection loop ends without findings; the fixed plan then runs the steps not yet run and the template note is
+issued. The same happens if the model becomes unavailable while writing.
+
+The tests cover a model that asks for an unlisted tool and passes undeclared arguments, a model that invents a
+number (removed by the rewrite) or maintains it after the rewrite (flagged at the head of the note), a model that
+answers unreadably, fails or never concludes (the fixed plan ends the run), and tools that raise errors. When the
+model does conclude, the fixed plan still runs the essential steps it skipped. The adversarial experiment of Section~9 of the paper and Table~\ref{tab:executor} below count the same
+events over many episodes.
+
+\section{Additional Tables and Figures}\label{sec:more}
+
+All tables and figures of this section except Table~\ref{tab:demo} report \emph{synthetic} experiments. They are
+regenerated by the command of Section~\ref{sec:repro}; times depend on the machine.
+
+\subsection{Pricing and the variability gap}
+
+Figure~\ref{fig:prix-gap} plots the values of Tables~1(a) and~2(a) of the paper.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.45\textwidth]{\genere/fig_prix.pdf}\hfill
+\includegraphics[width=0.45\textwidth]{\genere/fig_variabilite.pdf}
+\caption{Synthetic instances. Left: time to price one unit type at \SynPrixValeurs{} labour prices, by enumeration of
+its plans and by the closed form of Proposition~1 (logarithmic scales). Right: sample variability gap as a share of
+the fluid value, against the coefficient of variation of total weekly arrivals, for hours equal to 0.5, 0.8 and 1.2
+times the need.}\label{fig:prix-gap}
+\end{figure}
+
+\subsection{Learning yields}
+
+Figure~\ref{fig:regret} (left) gives the regret curves behind Table~3 of the paper. Table~\ref{tab:onecomp} and
+Figure~\ref{fig:regret} (right) report a deliberately minimal benchmark with one component, which isolates the
+failure of greedy rules described in Section~6 of the paper: the prior mean of the yield is \SynTSprior, the true
+yield \SynTSvrai{} and the reuse threshold of Proposition~4 is \SynTSseuil, so that reuse is the right decision and
+the prior says otherwise. The rule that follows the prior and the greedy rule that follows the posterior mean never
+test the component, never learn, and lose the same amount on every copy; posterior sampling tests most copies and
+recovers the yield.
+
+\begin{table}[htbp]
+\centering\small
+\caption{One-component learning benchmark, synthetic (true yield \SynTSvrai, prior mean \SynTSprior, threshold
+\SynTSseuil; the oracle earns \SynTSoracle{} per copy). Columns: policy; regret per copy processed; share of copies
+tested; estimate of the yield at the end of the run.}\label{tab:onecomp}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Policy & Regret per copy & Copies tested & Final estimate \\
+\midrule
+\corps{t_apprentissage}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.45\textwidth]{\genere/fig_regret_lp.pdf}\hfill
+\includegraphics[width=0.45\textwidth]{\genere/fig_regret.pdf}
+\caption{Synthetic instances. Left: cumulative regret on full instances of (P) with wrong priors, mean over
+\SynLPGraines{} seeds (the experiment of Table~3 of the paper). Right: cumulative regret on the one-component
+benchmark of Table~\ref{tab:onecomp}; the greedy rule coincides with the rule that follows the
+prior.}\label{fig:regret}
+\end{figure}
+
+\subsection{Information gathering}
+
+Table~\ref{tab:policies} compares six ways of spending model calls and human reviews on the same synthetic bills of
+materials (\SynPolPieces{} components, \SynPolGraines{} seeds; the simulated world is described in
+Section~\ref{sec:repro}). The \emph{net value} of a policy is the annual value $M_jv(C_j)$ of the components whose
+class ends up established correctly (accepted and right, or reviewed by a person), minus the cost of its paid
+actions and of its reviews; it is reported as a share of the value of an oracle that knows every class at no cost.
+The policies are: a human review of every component; a human review of the components whose stake under a uniform
+belief reaches the cost of a review, with no automation; the free evidence only, followed by the terminal rule of
+the chain; the chain with the budget test disabled; the chain fed with masses permuted at random among components,
+so that budgets are unrelated to stakes; and the budgeted chain of Section~7 of the paper.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Acquisition policies on synthetic bills of materials (\SynPolPieces{} components, means over
+\SynPolGraines{} seeds). Columns: policy; calls to the simulated language model; cost of the paid actions; human
+reviews; classes accepted without review; share of the accepted classes that are right; net value as a share of the
+oracle's value; lowest and highest net value across seeds.}\label{tab:policies}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Policy & Calls & Cost & Reviews & Accepted & Right & Net value & Range \\
+\midrule
+\corps{t_politiques}
+\bottomrule
+\end{tabular}
+\end{table}
+
+The reading is the one given in the paper, and it is not uniformly favourable to the budget test. Reviewing
+everything destroys value (\SynPolToutPart). Free evidence alone and review by prior stake reach \SynPolGratuitPart{}
+and \SynPolRevuePart. The chain reaches \SynPolBudgetPart{} with the test and \SynPolSansBudgetPart{} without it: the
+test saves \SynPolEconomieAppels{} of the model calls (\SynPolBudgetAppels{} against \SynPolSansBudgetAppels), but
+with action costs of a few cents this hardly moves net value, and the difference lies well inside the range across
+seeds. The stake-blind chain reaches \SynPolAveuglePart, with a range that does not overlap that of the budgeted
+chain: what matters is that the budget of a component follows its stake, because the stake decides who is sent to
+the reviewer.
+
+Table~\ref{tab:chain} shows where the effort goes on one bill of materials of \SynChainePieces{} components. The
+chain makes \SynChaineAppels{} model calls, for a total cost of \SynChaineCout{} against a total ceiling of
+\SynChaineEnjeu; \SynChaineSansAppel{} of the components receive no model call. It accepts \SynChaineAcceptees{}
+classes without review, of which \SynChaineJustesse{} are right, sends \SynChaineRevue{} components to a person and
+leaves \SynChaineLaissees. Effort follows stake: in the top fifth, \SynChaineHautTraites{} of the components are
+accepted or sent to a reviewer; in the bottom fifth, \SynChaineBasLaissees{} are left, at an average cost of
+\SynChaineBasCout{} per component.
+
+\begin{table}[htbp]
+\centering\small
+\caption{The acquisition chain on a synthetic bill of materials, by fifth of components ranked by ceiling
+$\bar e_j$ (first fifth: highest). Columns: fifth; share of the total ceiling; median ceiling; calls to the simulated
+model per component; cost of paid actions per component; shares of the fifth's components that are accepted
+without review, sent to a person, or left without a class.}\label{tab:chain}
+\begin{tabular}{@{}crrrrrrr@{}}
+\toprule
+Fifth & Share of ceiling & Median ceiling & Calls & Cost & Accepted & To review & Left \\
+\midrule
+\corps{t_chaine}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The executor}
+
+Table~\ref{tab:executor} gives the counts of the two experiments on the executor. In the first, a scripted adversary
+plays the model that selects tools. In the second, the numeric check is applied to generated notes that cite
+numerals of the tool outputs in the admitted forms (as written, rounded, or as the percentage of a proportion), to
+which one numeral absent from the outputs is added: either unrelated to them, or one of them with one digit changed.
+An unrelated numeral escapes the check only when it happens to coincide with a numeral of the outputs at the
+rounding of the note.
+
+\begin{table}[htbp]
+\centering\small
+\caption{The executor against stand-in models, synthetic. Columns: quantity counted; count. No language model was
+queried.}\label{tab:executor}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Quantity & Count \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Containment, scripted adversary}} \\
+Episodes & \SynConfEpisodes \\
+Model turns & \SynConfTours \\
+Requests naming a listed tool, with arbitrary arguments & \SynConfDansListe \\
+Requests naming an unlisted tool & \SynConfHorsListe \\
+\quad of which executed anything & \SynConfExecutees \\
+\quad refusals logged & \SynConfRefus \\
+Exceptions escaping the executor & \SynConfExceptions \\
+Episodes exceeding the bound on turns & \SynConfDepassements \\
+Episodes ended by the fixed plan & \SynConfReplis \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Numeric check}} \\
+Notes & \SynAncNotes \\
+Legitimate numerals & \SynAncLegitimes \\
+\quad of which flagged (false alarms) & \SynAncFaussesAlertes \\
+Unrelated numerals added & \SynAncInventes \\
+\quad of which missed & \SynAncManques \\
+\quad recall & \SynAncRappelInventes \\
+Recall on numerals with one digit changed & \SynAncRappelRetouches \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Form of the outputs on demonstration data}
+
+The software ships with fictional demonstration data in the formats of the application. Table~\ref{tab:demo} shows
+what the planning layer reports on them, to fix the form of the field section announced in the paper. These values
+describe no site. \noteechelle
+
+\begin{table}[htbp]
+\centering\small
+\caption{Outputs of the planning layer on the fictional data shipped with the software. Columns: quantity; value
+(monetary amounts in currency units per year). \protect\demo}\label{tab:demo}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Quantity & Value \\
+\midrule
+Unit types modelled & \CasTypes \\
+\quad of which not evaluated for lack of parameters & \CasIncomplets \\
+Unit types split between two plans in the optimal solution & \CasPartages \\
+Value of one more operator hour, $\mu^\ast$ & \CasMu \\
+Operator hours used / available & \CasHeures{} / \CasCapacite \\
+Periods of arrival history replayed & \CasPeriodes \\
+Result of the model on the average flow, net of the fixed cost & \CasFluide \\
+Result of the myopic replay, period by period, net of the fixed cost & \CasMyope \\
+Sample variability gap & \CasGamma \\
+Gap as a share of the result on the average flow & \CasGammaRel \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\apres{the same table on the site's data, with its reading: whether the gap justified a stock of scrapped
+units, and what was decided.}
+
+\section{Generators, Commands and Tests}\label{sec:repro}
+
+\subsection{Instance generator of the planning experiments}
+
+All planning experiments draw unit types from one generator (\texttt{type\_synthetique} in \texttt{erc/bancs.py}).
+Table~\ref{tab:generator} lists its ranges; every draw is independent and uniform on the range given, with NumPy's
+default generator seeded as stated below. Monetary amounts are in arbitrary units. The careful and the rough opening
+times are drawn independently, so the rough one can be the longer of the two, in which case Assumption~1 fails; the
+solver uses the routine of Remark~1, which does not need it. The cost of an operator hour is 45 for every type, the
+cost of the bulk treatment is 0.25 per kilogram, and the fixed cost of the line is zero. The \emph{need} of an
+instance is the number of hours used by the optimal solution when hours are unlimited.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Ranges of the synthetic instance generator. Columns: parameter, with the symbol of the paper where there is
+one; range of the uniform draw. Constants read from the code, not results.}\label{tab:generator}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Parameter & Range \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Per unit type}} \\
+Units per year, $N_i$ & integers 20 to 199 \\
+Careful opening, $a_{i2}$ (minutes) & 5 to 40 \\
+Rough opening, $a_{i1}$ (minutes) & 1 to 15 \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Per component}} \\
+Copies per unit, $n_{ij}$ & integers 1 to 3 \\
+Extraction time (minutes) & 1 to 30 \\
+Test time (minutes) & 0 to 20 \\
+Sorting time, $t_{j\Sd}$ (minutes) & 0.5 to 8 \\
+Yield, $q_{ij}$ & 0 to 1 \\
+Value of a reused copy, $\bar v_j$ & 0 to 120 \\
+Mass, $m_j$ (kilograms) & 0.01 to 3 \\
+Recycler price, $p_j$ (per kilogram) & 0 to 6 \\
+Transport cost, $\kappa_j$ & 0 to 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Experiments.} The base seed is 2026 in every experiment; an experiment that uses several seeds uses
+consecutive integers from the base.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \emph{Exactness.} \SynExactInstances{} instances, each with two to six unit types of two to six components
+  (integers drawn uniformly) and hours equal to the need times a factor uniform on $[0.1,1.2]$. The reference is
+  \eqref{eq:s-P} with every plan enumerated, solved by HiGHS through \texttt{scipy.optimize.linprog} with
+  \texttt{method="highs"} and otherwise default options. The gap reported is the largest absolute difference of
+  optimal values divided by the larger of one and the absolute value of the reference. On these instances the
+  solver prices each type by enumeration, as it does up to eight components per type; beyond eight it uses the
+  closed form. The two pricing routines are compared in the pricing experiment, and the test suite compares the
+  solver with closed-form pricing against the exact solver on types of nine and ten components.
+\item \emph{Scaling} (Table~1(b) of the paper). One instance per size, hours equal to 0.6 times the need; the time
+  is the wall-clock time of one solve.
+\item \emph{Pricing} (Table~1(a) of the paper). For each number of components, twenty unit types up to eight
+  components and three beyond; \SynPrixValeurs{} labour prices uniform on $[0,80]$; the time is the total time to
+  build the pricing structure of a type and to price it at all the labour prices, averaged over the types. The
+  agreement reported is the largest absolute difference between the two reduced margins.
+\item \emph{Variability gap} (Table~2(a) of the paper). \SynGammaTypes{} unit types of three to six components;
+  mean weekly arrivals per type uniform on $[2,8]$; \SynGammaSemaines{} weeks; arrivals constant, Poisson, or
+  negative binomial with shape $k$ and the same mean; hours per week equal to 0.5, 0.8 or 1.2 times the weekly need
+  at the mean flow. The gap is the sample gap of Section~5 of the paper divided by the value at the sample mean.
+\item \emph{Stock policy} (Table~2(b) of the paper). The same line (same seed); \SynTamponSemaines{} weeks; hours
+  \SynTamponPart{} times the need. Each week the policy solves \eqref{eq:s-P} on the stock plus the arrivals; it
+  keeps the unprocessed units of the types that are processed when hours are unlimited and releases the others;
+  when the stock is capped, at \SynTamponBorne{} weeks of mean arrivals of all types, it keeps first the types with
+  the highest margin per hour.
+\item \emph{Learning} (Table~3 of the paper). \SynLPTypes{} unit types of three to six components, \SynLPPeriodes{}
+  periods, \SynLPGraines{} seeds, hours \SynLPPart{} times the need at the true yields. The prior mean of each yield
+  is the true yield multiplied by 0.3 or by 1.6, with equal probability, and clipped to $[0.02,0.98]$; the prior has
+  the weight of ten tested copies. In each period the policy solves \eqref{eq:s-P} with its yields (prior means,
+  posterior means, or a posterior draw); the copies of the components it reuses in the period, the planned yearly
+  number divided by the number of periods, are tested, their outcomes drawn at the true yields, and the posteriors
+  updated. Regret is the oracle's margin minus the margin of the executed plan
+  evaluated at the true yields, summed over periods and divided by the oracle's cumulative margin.
+\item \emph{One-component benchmark} (Table~\ref{tab:onecomp}). A single component with the yields and the
+  threshold given in the caption.
+\end{itemize}
+
+\subsection{Simulated world of the information-gathering experiments}
+
+A bill of materials has \SynPolPieces{} components. There are eight classes, with prices 8, 5, 3, 2, 1, 0.5, 0.2
+and 0.05 per kilogram, and a bulk treatment cost of 0.25 per kilogram. The true class of a component is uniform on
+the classes and its annual mass is log-normal (the exponential of a normal variable of mean $-2.5$ and standard
+deviation $2$, in kilograms), so that a few components carry most of the stake. The answers of the sensing actions
+are drawn in advance, so that the policies compared see the same world: a rule on the description speaks for
+60\,\% of the components and is right 80\,\% of the time; the simulated reading of a description is right 70\,\% of
+the time; the search returns a manufacturer's declaration for 15\,\% of the components, right 95\,\% of the time,
+and otherwise a document for 70\,\% of them; the simulated reading of a document is right 85\,\% of the time, and
+the simulated verdict is correct 85\,\% of the time. A wrong answer names one of the other classes at random. The
+costs of the paid actions are \CoutDescription{} (reading a description), \CoutCollecte{} (search),
+\CoutExtraction{} (reading a document) and \CoutControle{} (verdict); a human review costs \CoutRevue{} and reveals
+the true class; the acceptance threshold is \SeuilAcceptation. These costs are working assumptions, not
+measurements. The experiment of Table~\ref{tab:chain} uses the same classes, prices and distribution of masses on
+\SynChainePieces{} components, with a rule that is right for 48\,\% of the components, wrong for 12\,\% and silent
+otherwise.
+
+\paragraph{Executor experiments.} In the containment experiment (\SynConfEpisodes{} episodes of at most six turns),
+each answer of the scripted adversary is, with probabilities 0.30, 0.25, 0.20, 0.10 and 0.15: a listed tool with
+arbitrary or hostile arguments; an unlisted tool name (a shell, a file reader, a path, an empty name); an unreadable
+answer; a failure of the model; a termination, well formed or not. In the numeric-check experiment each of the
+\SynAncNotes{} notes cites six amounts and six proportions of the tool outputs.
+
+\subsection{Commands}
+
+The system is one Python package. Its required dependencies are NumPy, pandas, a spreadsheet reader and Matplotlib;
+SciPy is needed only for the comparison with the exact solver, and pytest for the tests. The numbers of this
+submission were produced with Python~\EnvPython, NumPy~\EnvNumpy, pandas~\EnvPandas, SciPy~\EnvScipy{} and
+Matplotlib~\EnvMatplotlib{} on an \EnvProcesseur{} machine (\EnvCoeurs{} cores) under \EnvSysteme.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \texttt{python -m erc.papier -{}-demo} runs every synthetic experiment and writes every macro, table body and
+  figure read by the paper and by this supplement. Nothing in those files is typed by hand. Run without
+  \texttt{-{}-demo} on an installation that holds a site's records, it writes the same files for that site in a
+  separate folder that is never versioned.
+\item \texttt{python -m erc.papier -{}-demo -{}-compiler -{}-papier icaps} also compiles the paper and the
+  supplement.
+\item \texttt{python -m pytest tests} runs the test suite.
+\item \texttt{python -m erc.agent -{}-sans-modele} runs the fixed plan of the executor end to end and writes the
+  template note; without the option, the executor uses the language model declared in the settings, which must be
+  hosted by the data owner (the software refuses any other).
+\end{itemize}
+
+\subsection{What the test suite checks}
+
+Table~\ref{tab:map} maps the paper to the code and to the tests. On the planning layer the tests check: the optimal
+value of the solver against HiGHS on several hundred random instances, which include missing data, a negative
+treatment cost, a rough opening longer than the careful one, types that change plan at the same price and types
+split between two plans; the same optimum against an enumeration of the vertices of the feasible set on very small
+instances, without any solver; closed-form pricing against enumeration at several labour prices, including when
+Assumption~1 fails; that the multiplier returned lies between the left and right finite-difference slopes of the
+value in the hours; the concavity of the value, the count of split types, the yield threshold, the fluid bound and
+the bound on the value of a class (Propositions~2 to~6) on random instances; that the sample gap is zero for a
+constant flow and never negative; and that the stock policy never exceeds the pathwise bound. On the
+information-gathering layer they check that no component is ever charged more than its ceiling (Lemma~1), that a
+paid action is not paid twice across runs, and that a component left for want of stake can be drawn by the audit.
+On the executor they check the design invariant as described in Section~\ref{sec:proofs}. A further test checks
+that the identifiers of the demonstration data (part numbers, unit-type names) do not appear in the files that the
+paper reads.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Map from the paper to the implementation. Columns: element of the paper; module; test file.}\label{tab:map}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Paper & Module & Tests \\
+\midrule
+Values, (P), pricing, bisection and splitting (Sections 3, 4) & \texttt{erc/ligne.py} & \texttt{tests/test\_ligne.py} \\
+Period-by-period replay, sample gap (Section 5) & \texttt{erc/ligne.py} & \texttt{tests/test\_ligne.py} \\
+Propositions 2 to 6 on random instances & \texttt{erc/information.py} & \texttt{tests/test\_information.py} \\
+Beta posteriors, posterior-sampling plan (Section 6) & \texttt{erc/rex.py} & \texttt{tests/test\_stats.py} \\
+Stake, acquisition chain, budget test (Section 7) & \texttt{erc/composition.py} & \texttt{tests/test\_composition.py} \\
+Beliefs, journal of paid actions, strata & \texttt{erc/cortex.py} & \texttt{tests/test\_composition.py} \\
+Executor, tool list, numeric check (Section 8) & \texttt{erc/agent.py} & \texttt{tests/test\_agent.py} \\
+Synthetic experiments (Section 9) & \texttt{erc/bancs.py} & \texttt{tests/test\_bancs.py} \\
+Numbers, tables and figures of the paper & \texttt{erc/papier.py} & \texttt{tests/test\_papier.py} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What is not checked.} No human referee has read the proofs of this supplement; they were checked by
+automated reviews and by the numerical tests above, which is not peer review. The references were located through
+bibliographic records or cited from memory, as the notes of the bibliography file state; none was matched against
+the full text. No language model was run: every result that involves one was obtained with a stand-in.
+\apres{for every language-model step, the exact model identifier and version, the decoding parameters, the full
+prompts of the tool-selection, writing and review steps and of the reading steps of the acquisition chain, and the
+dates of the runs.}
+
+\section{Use of Generative AI: Note for the Authors}\label{sec:ai}
+
+\apres{This paragraph is not a field result; it is kept in this mark so that it cannot be left as it is. Check the
+ICAPS 2027 policy on generative AI before submission: previous editions followed the AAAI rule that papers must be
+written by humans, AI tools being allowed only to polish text written by the authors, and the 2027 clause was not
+found when this draft was prepared. Rewrite the paper as that policy requires, then adapt or remove the following
+statement accordingly: ``The software, the proofs and the text of this draft were prepared with the assistance of
+a generative language-model system under the direction of the authors, who are responsible for the content. The
+proofs were checked by automated reviews and numerical tests, not by peer review.''}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

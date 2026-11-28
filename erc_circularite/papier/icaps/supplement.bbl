@@ -1,0 +1,54 @@
+\begin{thebibliography}{6}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Birge(1982)]{birge1982value}
+John~R. Birge.
+\newblock The value of the stochastic solution in stochastic linear programs
+  with fixed recourse.
+\newblock \emph{Mathematical Programming}, 24\penalty0 (1):\penalty0 314--325,
+  1982.
+\newblock cited from memory; details to verify.
+
+\bibitem[Brown et~al.(2010)Brown, Smith, and Sun]{brown2010information}
+David~B. Brown, James~E. Smith, and Peng Sun.
+\newblock Information relaxations and duality in stochastic dynamic programs.
+\newblock \emph{Operations Research}, 58\penalty0 (4):\penalty0 785--801, 2010.
+\newblock cited from memory; details to verify.
+
+\bibitem[Gallego and van Ryzin(1994)]{gallego1994optimal}
+Guillermo Gallego and Garrett van Ryzin.
+\newblock Optimal dynamic pricing of inventories with stochastic demand over
+  finite horizons.
+\newblock \emph{Management Science}, 40\penalty0 (8):\penalty0 999--1020, 1994.
+\newblock \doi{10.1287/mnsc.40.8.999}.
+\newblock record seen through a search extract; to re-check on the publisher's
+  page.
+
+\bibitem[Madansky(1960)]{madansky1960}
+Albert Madansky.
+\newblock Inequalities for stochastic linear programming problems.
+\newblock \emph{Management Science}, 6\penalty0 (2):\penalty0 197--204, 1960.
+\newblock details to verify.
+
+\bibitem[Sinha and Zoltners(1979)]{sinha1979multiple}
+Prabhakant Sinha and Andris~A. Zoltners.
+\newblock The multiple-choice knapsack problem.
+\newblock \emph{Operations Research}, 27\penalty0 (3):\penalty0 503--515, 1979.
+\newblock \doi{10.1287/opre.27.3.503}.
+\newblock record seen through a search extract; to re-check on the publisher's
+  page.
+
+\bibitem[Zemel(1980)]{zemel1980linear}
+Eitan Zemel.
+\newblock The linear multiple choice knapsack problem.
+\newblock \emph{Operations Research}, 28\penalty0 (6):\penalty0 1412--1423,
+  1980.
+\newblock \doi{10.1287/opre.28.6.1412}.
+\newblock record seen through a search extract; to re-check on the publisher's
+  page.
+
+\end{thebibliography}

@@ -1,0 +1,691 @@
+% =====================================================================================================================
+% WORKING DRAFT FOR THE AUTHORS. NOT A SUBMISSION FILE. Read these three notes before anything else.
+%
+% (1) Authorship. Previous ICAPS editions followed the AAAI rule that papers must be written by humans, AI tools being
+%     allowed only to polish text written by the authors. The corresponding clause of the ICAPS 2027 call was not found
+%     when this draft was prepared. This text was drafted with a generative language-model system: it is working
+%     material for the authors, who must check the 2027 policy and write the submitted text as that policy requires.
+%     The disclosure paragraph is kept out of this anonymous paper; it is in the supplement (Section D).
+% (2) Format. The call asks for the AAAI-27 author kit, which could not be downloaded here. The neutral two-column
+%     layout below only approximates it. The text must be moved to the official kit before submission; the page count
+%     will shift slightly (the kit also forbids \input, geometry and fontenc, and sets the bibliography style itself).
+% (3) Numbers. Nothing numeric is typed here: macros, table bodies and figures are read from ../genere (demonstration
+%     data) or ../site (the site's data), both written by  python -m erc.papier . Compile through icaps.tex or
+%     icaps_site.tex. Text inside \apres{...} can only be written after the system has run on the site's data.
+%     Proofs and additional tables are in supplement_document.tex (compile through supplement.tex).
+% =====================================================================================================================
+\providecommand{\genere}{../genere}
+\documentclass[letterpaper,10pt,twocolumn]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[letterpaper,left=0.75in,right=0.75in,top=0.75in,bottom=1.25in,columnsep=0.33in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,graphicx,xcolor}
+\usepackage[round,authoryear]{natbib}
+\input{../commun}
+
+% ---- statements
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+% ---- notation (the same macros are defined in supplement_document.tex)
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\cJ}{\mathcal{J}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathsf{R}}
+\newcommand{\Sd}{\mathsf{S}}
+\newcommand{\nul}{\varnothing}
+\newcommand{\pos}[1]{(#1)^{+}}
+
+\setlength{\emergencystretch}{1.5em}
+\setlength{\belowcaptionskip}{5pt}
+\bibpunct{(}{)}{;}{a}{}{,}
+
+\title{\textbf{Disposition Planning under a Labour Budget:\\ One Price, a Fluid Diagnostic, and Information Worth
+Buying}}
+\author{Anonymous submission}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A repair centre that scraps the units it cannot repair receives more of them than its operators have hours to open.
+Which units to open, how deep, and what to do with each component (reuse, sorted recycling, or nothing) is an
+oversubscribed planning problem with uncertain yields, irregular exogenous arrivals, and missing data that cost money
+to obtain. One period is the linear relaxation of a multiple-choice knapsack whose items are disassembly plans. For
+this known model family we give a closed-form pricing of a unit by nested access level, which removes the enumeration
+of plans, and a yield threshold in the price of labour; we state the fluid upper bound for a budget renewed each
+period with arbitrary storage and use it as a go/no-go diagnostic before a dynamic policy is built; we learn yields
+by posterior sampling over the linear programme; we buy missing information by costed sensing actions whose spending
+never exceeds an upper bound on the value of the answer; and we confine a language-model-driven executor to a closed
+tool list with a fixed-plan fallback. Proofs are in the supplement. All experiments are synthetic: the system has
+not yet run on field data.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+A repair centre for medical equipment scraps the field-replaceable units that are beyond economic repair. In the
+application that motivates this work they leave whole, through a bulk waste contract. Yet a scrapped unit failed for
+one cause: many of its components are sound and can be extracted, tested and \emph{reused} in later repairs, and what
+cannot be reused can be \emph{sorted} by material class and sold to specialised recyclers. Both take operator hours,
+which are booked in advance and, in the regime studied here, cover only part of the flow. Each period a planner must
+decide which units to open, how deep, and what to do with each component.
+
+This is an oversubscription problem \citep{smith2004choosing,vandenbriel2004effective,benton2009anytime}: the goals
+(components worth recovering) carry utilities, achieving them consumes a shared resource, and only some can be
+achieved. Four features make it harder than a knapsack. (a)~A unit with $|\cJ|$ components and $|\cD|$ dispositions
+has $|\cD|^{|\cJ|}$ plans, coupled by a set-up: the unit must be opened as far as its most demanding disposition
+requires. (b)~Yields, the probabilities that an extracted component passes its test, are unknown, and are observed
+only for the components a plan chooses to extract. (c)~Units arrive irregularly and exogenously while hours are fixed
+per period, which invites buffers, forecasts and learned dynamic policies, each costly to build. (d)~Some data are
+missing and can only be bought: without the material class of a component there is no bin to sort it into, and the
+class can be established by sensing actions of very different costs, from a rule on the part description to a human
+review.
+
+\paragraph{Contributions.} The model family is known: one period is the linear relaxation of a multiple-choice
+knapsack \citep{sinha1979multiple}, with a disassembly depth and a recovery option per component as in
+recovery-strategy models \citep{krikke1998,meacham1999}. Within it, the paper offers the following.
+\emph{(1)~Structure.} At a given price of labour, the best plan of a unit has a closed form by nested access level
+(Proposition~\ref{prop:pricing}), computed in time linear in the number of components; with linear-programming
+duality this gives a solver by bisection on one price and a yield threshold, in that price, that an operator can
+apply at the bench (Proposition~\ref{prop:threshold}).
+\emph{(2)~A diagnostic before a dynamic policy.} We state the fluid upper bound for a budget renewed each period with
+arbitrary storage, with its pathwise form (Proposition~\ref{prop:fluid}), and read the gap between the model on the
+average flow and the model replayed period by period as a one-sided go/no-go test: when it is small, no buffer,
+forecast or learned policy facing known margins can add much.
+\emph{(3)~Unknown yields.} Posterior sampling over the linear programme corrects priors that a greedy rule leaves
+frozen; we claim no regret bound.
+\emph{(4)~Information worth buying.} The value of establishing a material class is defined through the planning model
+and bounded by a quantity computable from the bill of materials (Proposition~\ref{prop:stake}); a costed sensing
+action is taken only if this bound covers what has already been spent on the component plus the action, so that
+spending never exceeds value (Lemma~\ref{lem:budget}).
+\emph{(5)~A confined executor.} A language model may order tool calls within a closed list and write the decision
+note; the plan of analysis steps is fixed and model-free, a deterministic check verifies the numbers, and any failure
+falls back to the fixed plan.
+\emph{(6)~An implementation} with a test suite and instance generators, and a synthetic study.
+
+\paragraph{Status of the evidence.} Mathematical results are proved in the supplement and checked numerically by the
+test suite. Experiments use synthetic instances drawn with fixed seeds; they measure the algorithms and say nothing
+about the repair centre. Field evidence is pending: the system has not run
+on the site's records, it is not deployed, and no language model has been run for real (only stand-in models were).
+The paper is therefore a modelling and algorithmic paper motivated by an application, not an application report.
+
+\section{Related Work}\label{sec:related}
+
+\paragraph{Oversubscription planning.} In oversubscription, or partial-satisfaction, planning, goals compete for
+limited time and resources and a subset is selected by value
+\citep{smith2004choosing,vandenbriel2004effective,benton2009anytime}. Our problem has this shape, with two
+simplifications that make it a linear programme: units of a type are many and interchangeable, and the order of
+operations inside a unit is abstracted into access levels (Section~\ref{sec:model}).
+
+\paragraph{Weakly coupled problems.} Unit types interact only through the labour budget, the structure of weakly
+coupled Markov decision processes \citep{meuleau1998solving}. Pricing the coupling constraints decouples the
+subproblems and bounds the optimal value \citep{hawkins2003lagrangian,adelman2008relaxations,brown2023strength},
+and yields index rules that compare each subproblem with the multiplier, as for restless bandits
+\citep{whittle1988restless,weber1990index,brown2020index}. Our one-period problem is the degenerate case: the
+relaxation is exact and the index rule is a threshold on a yield.
+
+\paragraph{Fluid bounds and re-solving.} That the deterministic problem on average data bounds every policy is a
+staple of revenue management \citep{gallego1994optimal}, resting on Jensen inequalities for stochastic linear
+programmes \citep{madansky1960}. Dual prices used as acceptance thresholds are bid prices
+\citep{talluri1998analysis}, and heuristics that re-solve the deterministic programme have bounded loss or constant
+regret against such benchmarks \citep{jasin2012resolving,bumpensanti2020resolving,vera2021bayesian};
+\citet{balseiro2024survey}
+survey the area. Deciding from data whether a richer model is worth building is the purpose of the value of the
+stochastic solution
+\citep{birge1982value}, and perfect-information bounds that certify heuristics are information relaxations
+\citep{brown2010information}. We claim the statement of the bound for our setting and its use, not the bound.
+
+\paragraph{Knapsacks and disassembly.} Our programme is the linear multiple-choice knapsack, whose structure and
+algorithms are classical \citep[Chapter~11]{sinha1979multiple,zemel1980linear,dyer1984algorithm,kellerer2004knapsack};
+a set-up paid once per class, after which its items are separable, is the structure of knapsacks with set-ups
+\citep{michel2009knapsack}. Choosing a disassembly depth and a recovery option per part is the recovery-strategy
+problem \citep{krikke1998,teunter2006}. \citet{meacham1999} optimise the configurations of several products under
+shared capacity by column generation, whose pricing step Proposition~\ref{prop:pricing} specialises to nested
+levels, and \citet{willems2006can} quantify by linear programming when disassembly becomes viable. Stochastic
+yields, learning-based disassembly planning and sequencing are treated by \citet{inderfurth2006},
+\citet{reveliotis2007} and \citet{lambert2003disassembly}; we do not sequence (Section~\ref{sec:model}).
+
+\paragraph{Learning and information.} Our yield learning is posterior sampling \citep{thompson1933,russo2014} over
+a linear programme, as in \citet{ferreira2018}; the problem is a combinatorial semi-bandit \citep{wang2018}, with
+posterior sampling for reinforcement learning \citep{osband2013more} and Bayes-adaptive planning
+\citep{duff2002optimal} as general frameworks. Information value theory \citep{howard1966} prices a fact by the
+decisions it changes, metareasoning does so for computation \citep{russell1991principles}, and partially observable
+planning chooses sensing actions for their effect on a belief state \citep{kaelbling1998planning}.
+\citet{ryzhov2012information} value a measurement through the linear programme that uses it, and an upper bound on
+the value of information is a standard screen for buying it \citep{claxton1996economic}.
+
+\paragraph{Language models and planning.} Language models alone produce few correct plans
+\citep{valmeekam2023planning}; LLM+P lets the model translate a problem that a classical planner solves
+\citep{liu2023llmp}; the LLM-Modulo view lets models propose while sound components verify
+\citep{kambhampati2024llms}; tool-using agents interleave reasoning and calls \citep{yao2023react}. Our executor
+(Section~\ref{sec:executor}) follows the LLM-Modulo division of labour.
+
+\section{Model}\label{sec:model}
+
+\paragraph{Units, components, dispositions, plans.} Let $\cI$ be the set of types of scrapped unit and $\cJ_i$ the
+components of a unit of type $i$, with $n_{ij}\ge1$ copies of component~$j$. Each component receives a
+\emph{disposition} $d\in\cD$, where $0\in\cD$ means ``leave it in the unit''. A unit can be opened to an \emph{access
+level} $\ell\in\cL=\{0,1,\dots,L\}$, where $0$ means not opened; disposition $d$ requires level $\ell_d$, with
+$\ell_0=0$. A \emph{plan} for a unit of type $i$ is a vector $s=(s_j)_{j\in\cJ_i}\in\cS_i=\cD^{\cJ_i}$ of one
+disposition per component; the plan $s^0$ leaves every component.
+
+In one period, $N_i\ge0$ units of type $i$ are available and $H\ge0$ operator hours. Opening a unit of type $i$ to
+level $\ell$ takes $a_{i\ell}\ge0$ hours, with $a_{i0}=0$; applying $d$ to one copy of $j$ takes $t_{jd}\ge0$ hours
+and is worth $\rho_{ijd}$ before labour, an expectation over the state of the copy, with $t_{j0}=\rho_{ij0}=0$; an
+operator hour on type $i$ costs $w_i\ge0$. A plan $s$ induces an access level, a labour content and a margin per unit:
+\begin{equation}\label{eq:plan}
+\begin{gathered}
+\ell(s)=\max_{j\in\cJ_i}\ell_{s_j},\qquad h_{is}=a_{i\,\ell(s)}+\sum_{j\in\cJ_i}n_{ij}\,t_{js_j},\\
+g_{is}=\sum_{j\in\cJ_i}n_{ij}\,\rho_{ijs_j}-w_i\,h_{is}.
+\end{gathered}
+\end{equation}
+The status quo $s^0$ is the reference: $h_{is^0}=g_{is^0}=0$. With $x_{is}\ge0$ the number of units of type $i$
+processed with plan $s$, the \emph{disposition problem} is
+\begin{equation}\tag{P}\label{eq:P}
+\begin{aligned}
+V(N,H)=\max_{x\ge0}\ &\sum_{i\in\cI}\sum_{s\in\cS_i}g_{is}\,x_{is}\\
+\text{s.t.}\ &\sum_{s\in\cS_i}x_{is}=N_i\quad\forall i\in\cI,\\
+&\sum_{i\in\cI}\sum_{s\in\cS_i}h_{is}\,x_{is}\le H .
+\end{aligned}
+\end{equation}
+It is feasible ($x_{is^0}=N_i$) and bounded. Each type is a class, each plan an item and the labour budget the
+knapsack: \eqref{eq:P} is the linear relaxation of a multiple-choice knapsack problem, natural here because $N_i$
+counts many identical units. A teardown line with fixed cost $K$ per period is worth installing if $V(N,H)>K$.
+
+\begin{assumption}[Nested access]\label{as:nested}
+$0=a_{i0}\le a_{i1}\le\dots\le a_{iL}$ for every $i$: opening a unit further never takes less time, and level $\ell$
+gives access to every disposition $d$ with $\ell_d\le\ell$.
+\end{assumption}
+\begin{assumption}[Linearity]\label{as:linear}
+Times and values are proportional to the number of units: no learning effect, no minimum lot.
+\end{assumption}
+\begin{assumption}[Independence]\label{as:indep}
+The state of a component does not depend on the states of the other components of its unit; a type-level factor
+absorbs the average effect of the unit having been scrapped.
+\end{assumption}
+\noindent Assumption~\ref{as:nested} is used only in Proposition~\ref{prop:pricing}. Under
+Assumption~\ref{as:indep} the model uses plans fixed before a unit is opened, with no branch on test outcomes;
+correlated damage could make contingent plans valuable, which the model ignores.
+
+\paragraph{The repair-centre instance.} There are three dispositions: reuse ($\R$, which needs a careful opening,
+level~2), sorted recycling ($\Sd$, for which a rough opening suffices, level~1) and leave ($0$). Let $q_{ij}$ be the
+\emph{yield}, the probability that an extracted copy passes its test; $\bar v_j$ the value of a reused copy,
+including the procurement lead time it avoids; $\kappa_j$ the transport cost of an extracted copy; $m_j$ its mass;
+$p_j$ the price per kilogram a recycler pays for its material class; and $\tau$ the cost per kilogram of the current
+bulk treatment (negative if the contractor pays). Then
+\begin{equation}\label{eq:values}
+\begin{aligned}
+\rho_{ij\R}&=q_{ij}\,\bar v_j+(1-q_{ij})\,m_jp_j+\tau m_j-\kappa_j,\\
+\rho_{ij\Sd}&=m_j\,(p_j+\tau),
+\end{aligned}
+\end{equation}
+with times $t_{j\R}$ (extraction and test) and $t_{j\Sd}$ (sorting): a copy that fails its test is sold by the
+kilogram, and every copy taken out of the unit avoids the bulk treatment.
+
+\paragraph{Missing data are part of the model.} An unknown is never replaced by zero or by an average: the option
+that needs it disappears. When the material class of $j$ is not established, a state we write $\nul_j$, the price
+$p_j$ is unknown: sorting $j$ is not available, a failed copy returns to the bulk stream, and
+$\rho_{ij\R}=q_{ij}(\bar v_j+\tau m_j)-\kappa_j$. This convention is what makes the value of a missing fact well
+defined in Section~\ref{sec:information}.
+
+\paragraph{Why access levels and not sequences.} Disassembly planning usually searches over sequences of operations
+under precedence constraints \citep{lambert2003disassembly}. Here a sequence matters through one quantity, the
+opening time it implies: reusing a component requires a careful opening, sorting it only a rough one, and once a
+level is reached the components it gives access to are handled independently, with additive times. The plan space is
+then a product set with a set-up that depends on the deepest level used. This is a limitation: precedence among
+components beyond the nested levels, and times that depend on the order of removal, are not represented.
+
+\section{Structure of Optimal Plans}\label{sec:structure}
+
+Proofs of all statements are in the Supplement, Section~A.
+
+\paragraph{Pricing a unit without enumerating its plans.} For $\mu\ge0$ let
+$\varphi_i(\mu)=\max_{s\in\cS_i}(g_{is}-\mu h_{is})$ be the best \emph{reduced margin} of a unit of type $i$ when an
+operator hour is charged $\mu$ on top of its cost. This is the subproblem of a Lagrangian decomposition with one
+linking resource \citep{hawkins2003lagrangian,adelman2008relaxations}; its difficulty is the size of $\cS_i$.
+
+\begin{proposition}[Pricing by access level]\label{prop:pricing}
+Under Assumption~\ref{as:nested}, for every $i$ and $\mu\ge0$, with $\omega_i=w_i+\mu$,
+\begin{multline}\label{eq:pricing}
+\varphi_i(\mu)=\max_{\ell\in\cL}\Big\{-\omega_i\,a_{i\ell}\\
++\sum_{j\in\cJ_i}\ \max_{d:\,\ell_d\le\ell}\ n_{ij}\big(\rho_{ijd}-\omega_i\,t_{jd}\big)\Big\}.
+\end{multline}
+The pricing problem of a type is solved in $O(|\cJ_i|\,|\cD|\,L)$ operations.
+\end{proposition}
+
+The set-up couples the components of a unit, but the coupling has only $L+1$ states: once the level is fixed the
+components are separable, and a plan assembled from the per-component maximisers at level $\ell$ induces a level at
+most $\ell$, hence, by Assumption~\ref{as:nested}, an opening time at most $a_{i\ell}$. The assumption is needed:
+when a rough opening takes longer than a careful one, the right-hand side of \eqref{eq:pricing} can overstate
+$\varphi_i$ (Supplement, Section~A).
+
+\begin{remark}[Two levels, without Assumption~\ref{as:nested}]\label{rem:twolevel}
+In the repair-centre instance write $\Psi^{d}_j=n_{ij}(\rho_{ijd}-\omega_it_{jd})$ for $d\in\{\R,\Sd\}$. Then
+$\varphi_i(\mu)=\max\{0,\,T^1_i,\,T^2_i\}$ with
+\begin{align*}
+T^1_i&=-\omega_ia_{i1}+\sum_{j}\pos{\Psi^{\Sd}_j},\\
+T^2_i&=-\omega_ia_{i2}+\sum_{j}\max\big(\Psi^{\R}_j,\Psi^{\Sd}_j,0\big)\\
+&\qquad-\min_{j}\pos{\max(\Psi^{\Sd}_j,0)-\Psi^{\R}_j}.
+\end{align*}
+The three terms are the best plans with no opening, with sorting only, and with at least one reuse; in the last, each
+component takes its best disposition and, if none chooses reuse, reuse is imposed where it costs least. No ordering
+of $a_{i1}$ and $a_{i2}$ is used. This is the routine of the implementation.
+\end{remark}
+
+\paragraph{One price for the whole line.} Dualising the labour budget gives the price that coordinates all types.
+
+\begin{proposition}[Dual and the value of an hour]\label{prop:dual}
+\begin{equation}\label{eq:dual}
+V(N,H)=\min_{\mu\ge0}\Big\{\mu H+\sum_{i\in\cI}N_i\,\varphi_i(\mu)\Big\}.
+\end{equation}
+$V$ is concave, piecewise linear, positively homogeneous of degree one and nondecreasing in $(N,H)$. If $\mu^\ast$
+attains the minimum, then $V(N,H')\le V(N,H)+\mu^\ast(H'-H)$ for every $H'\ge0$: $\mu^\ast$ lies between the value of
+one more hour and the loss from one hour less, which coincide except at the finitely many breakpoints of
+$V(N,\cdot)$; and $\mu^\ast=0$ when some optimal solution leaves hours unused.
+\end{proposition}
+
+\begin{proposition}[Few split types; classical]\label{prop:split}
+Problem \eqref{eq:P} has an optimal solution in which every type with $N_i>0$ uses one plan, except at most one
+type, which uses two. In any optimal solution, every plan in use attains $\varphi_i(\mu^\ast)$ for every optimal
+multiplier $\mu^\ast$. With $M$ coupling constraints in place of the single labour budget, a feasible and bounded
+programme has an optimal solution in which at most $M$ types use more than one plan.
+\end{proposition}
+
+Proposition~\ref{prop:dual} is linear-programming duality and Proposition~\ref{prop:split} is the classical
+structure of the linear multiple-choice knapsack \citep{sinha1979multiple,zemel1980linear}, stated for $M$
+constraints because recovery targets add linear constraints. With Proposition~\ref{prop:pricing} they give the
+solver. The dual objective in \eqref{eq:dual} is convex and piecewise linear in $\mu$, with subgradient
+$H-\sum_iN_ih_{is_i(\mu)}$ for any selection $s_i(\mu)$ of best plans.
+(1)~If the best plans at $\mu=0$ fit in $H$, they are optimal and $\mu^\ast=0$. (2)~Otherwise bisect on the sign of
+the subgradient, each evaluation costing one pricing per type, until two prices bracket $\mu^\ast$ to machine
+precision. (3)~Start from the best plans at the upper price, which fit in $H$, and move units of the types whose best
+plan differs at the lower price to that plan, in decreasing order of margin gained per extra hour, until the hours
+are exhausted; at most one type ends up split. With whole numbers of units, rounding the split type towards its less
+labour-intensive plan stays feasible and loses less than the margin difference between its two plans for one unit.
+One number, $\mu^\ast$, thus coordinates all decisions and tells the manager what an additional operator hour is
+worth.
+
+\paragraph{A threshold rule for the bench.} Consider a unit that is opened carefully anyway; the choice is then
+separable across components.
+
+\begin{proposition}[Yield threshold]\label{prop:threshold}
+In the repair-centre instance with the class of $j$ established, let $\omega=w_i+\mu$ and assume
+$\bar v_j>m_jp_j$. In a unit opened to level~2, reuse is at least as good as both sorting and leaving component $j$
+if and only if
+\begin{equation}\label{eq:threshold}
+q_{ij}\ \ge\ q^{\dagger}_{ij}(\mu)=\frac{\kappa_j+\omega\,t_{j\R}-\min\{\omega\,t_{j\Sd},\,m_j(p_j+\tau)\}}
+{\bar v_j-m_jp_j}.
+\end{equation}
+When $t_{j\R}\ge t_{j\Sd}$ the threshold is nondecreasing in $\mu$.
+\end{proposition}
+
+This is a bid-price rule \citep{talluri1998analysis} solved for the yield: \emph{extract and test component $j$ when
+its good rate is above $q^\dagger_{ij}(\mu^\ast)$}, and the scarcer the hours, the higher the yield a component must
+show. Both hypotheses matter: the comparison reverses when a good copy is worth less reused than as material, and
+the threshold can decrease in $\mu$ when testing is faster than sorting. Whether the unit is opened at all is decided
+by Proposition~\ref{prop:pricing}.
+
+\section{Irregular Arrivals: A Diagnostic before Building a Dynamic Policy}\label{sec:arrivals}
+
+Let $A_k=(A_{ik})_{i\in\cI}$ be the arrivals of period $k$, with finite means, and let $H$ hours be available in every
+period. A \emph{policy} chooses in each period how many of the units on hand to process with each plan, within $H$
+hours; units not processed may be kept, within any storage limit, or released to the status quo. The \emph{myopic}
+policy keeps no stock and solves \eqref{eq:P} on each period's arrivals. With storage, the problem is a weakly
+coupled stochastic dynamic programme with an exogenous signal: one stock per type, linked by the hours of each
+period. Before solving it, one can ask how much there is to gain.
+
+\begin{proposition}[Fluid bound and variability gap]\label{prop:fluid}
+Assume that the initial stock is empty, that the margins $g$ are known and constant, and that
+$\bar A=\lim_{T}\frac1T\sum_{k\le T}\E A_k$ exists. For every policy, with $x_k$ the plan it applies in period $k$,
+\begin{equation}\label{eq:fluid}
+\limsup_{T\to\infty}\ \frac1T\,\E\Big[\sum_{k=1}^{T}g^\top x_k\Big]\ \le\ V(\bar A,H),
+\end{equation}
+and the myopic policy satisfies
+$\frac1T\sum_{k\le T}\E\,V(A_k,H)\le V\big(\frac1T\sum_{k\le T}\E A_k,H\big)$. Hence the \emph{variability gap}
+\begin{equation}\label{eq:gamma}
+\Gamma=V(\bar A,H)-\liminf_{T\to\infty}\ \frac1T\sum_{k\le T}\E\,V(A_k,H)\ \ge0
+\end{equation}
+bounds from above what any policy can gain per period over the myopic one. Pathwise, for every realised sequence and
+every policy, including one that knows the future,
+\begin{equation}\label{eq:pathwise}
+\sum_{k\le T}g^\top x_k\ \le\ T\;V\Big(\frac1T\sum_{k\le T}A_k,\ H\Big).
+\end{equation}
+\end{proposition}
+
+The proof averages the plans of a policy over time, which gives a feasible point of \eqref{eq:P} at the average
+arrivals, and then uses the concavity of $V$ in $N$ (Proposition~\ref{prop:dual}).
+
+\paragraph{A diagnostic, not a promise.} Let $\bar A^T$ be the sample mean of the arrivals. The \emph{sample gap}
+$\hat\Gamma_T=V(\bar A^T,H)-\frac1T\sum_{k\le T}V(A_k,H)$ is computed from the arrival history with one solve of
+\eqref{eq:P} per period and one at the mean. By \eqref{eq:pathwise} it is an exact hindsight bound: on the observed
+history no policy, even a clairvoyant one, could have earned more than $\hat\Gamma_T$ per period above the myopic
+plan. It plays the role of the value of the stochastic solution \citep{birge1982value} and of information-relaxation
+bounds \citep{brown2010information}: a number, obtained before anything is built, that says whether a richer model
+can pay. It certifies in one direction only. If the gap is small relative to $V$, no buffer, forecast-driven
+re-solving or learned policy can add much, and the myopic plan suffices. If it is large, it promises nothing: the
+bound is not tight in general, since a finite buffer cannot smooth arbitrarily long droughts. Moreover the bound
+takes the
+margins as known, so it does not cover the value of learning yields (Section~\ref{sec:yields}); it assumes that a
+mean arrival rate exists; and on short histories the sample gap underestimates $\Gamma$, because
+$\E\,V(\bar A^T,H)\le V(\E\bar A^T,H)$. Other relaxations of weakly coupled dynamic programmes, including with a
+shared exogenous signal, are studied elsewhere \citep{adelman2008relaxations,brown2022dynamic}; we use the simplest
+one because it needs nothing but the history. A candidate policy is then judged by the share of the gap it recovers
+(Section~\ref{sec:experiments}).
+
+\section{Unknown Yields}\label{sec:yields}
+
+The yield $q_{ij}$ is unknown before units of type $i$ have been torn down. We hold a Beta belief for each pair
+$(i,j)$: with prior $\mathrm{Beta}(\alpha_{ij},\beta_{ij})$, in the application to be derived from repair records,
+and $y$ good copies among $z$ tested, the posterior is $\mathrm{Beta}(\alpha_{ij}+y,\beta_{ij}+z-y)$.
+
+The state of a copy is observed only if the copy is extracted and tested. A greedy rule, which plans with posterior
+means, produces no observation on a component it does not reuse, so its belief about that component stays frozen
+for as long as the component stays out of the plan. By Proposition~\ref{prop:threshold}, a component whose prior
+mean lies below the threshold is not tested even in a unit opened anyway: a pessimistic prior is not corrected,
+because the data that would correct it are never produced. The problem is a combinatorial semi-bandit
+\citep{wang2018}: each period the action is a feasible point of \eqref{eq:P}, the reward is affine in the unknown
+yields, and the outcome of each tested copy is observed.
+
+\paragraph{Algorithm TS-LP.} In each period $k$: (1)~draw $\tilde q_{ij}$ from the current posterior of every pair
+$(i,j)$; (2)~solve \eqref{eq:P} with $\tilde q$ and the units on hand, with the solver of
+Section~\ref{sec:structure}; (3)~process the units accordingly; (4)~update the posteriors with the test outcomes.
+
+We claim no regret bound: we have not verified that the assumptions of the available analyses
+\citep{russo2014,wang2018,ferreira2018} cover our observation structure, in which a component is observed only when
+it is reused, and we evaluate regret numerically (Section~\ref{sec:experiments}).
+
+\section{Buying Missing Information within Its Value}\label{sec:information}
+
+The price $p_j$ depends on the material class of component $j$, which the bill of materials does not record; in the
+state $\nul_j$ the component cannot be sorted. The class can be established by \emph{sensing actions} of different
+costs and reliabilities: free evidence (a rule on the part description, analogy with a validated part), then, at a
+cost, a language-model reading of the description, a search for a manufacturer's document, a reading of it, a
+model's verdict on the retained class, and a human review. With thousands of components, most of them light or
+rare, the question is which components deserve which actions.
+
+Let $\cC$ be the recycler's list of classes, $o$ a class outside the list, $\pi$ the current belief over
+$\cC\cup\{o\}$ about the class $C_j$ of component $j$, $p(c)$ the price of class $c\in\cC$, and
+$v(c)=\pos{p(c)+\tau}$ for $c\in\cC$, $v(o)=0$: the most a kilogram of class $c$ can earn over the bulk stream. Let
+$V(p)$ be the value of \eqref{eq:P} when the price of $j$ is $p$, $V(\nul_j)$ its value when $j$ has no price, and
+set $V(p(o))=V(\nul_j)$. Take a period of one year and let $M_j=m_j\sum_{i:\,j\in\cJ_i}N_in_{ij}$ be the annual
+mass of the copies of $j$ in the scrapped units.
+
+\begin{definition}[Stake]\label{def:stake}
+The \emph{stake} of component $j$ under belief $\pi$ is $e_j(\pi)=M_j\sum_{c}\pi(c)\,v(c)$, and its \emph{ceiling}
+is $\bar e_j=M_j\max_{c\in\cC}v(c)$. The stake is unknown when $m_j$ is unknown or when a class of non-negligible
+probability has no price.
+\end{definition}
+
+\begin{assumption}[No gain from error]\label{as:noerror}
+Whatever the class under which component $j$ is handled, if its true class is $c$ the realised value of the
+programme is at most $\max\{V(p(c)),V(\nul_j)\}$.
+\end{assumption}
+
+\begin{proposition}[The stake bounds the value of a class]\label{prop:stake}
+For every price $p$, $V(p)-V(\nul_j)\le M_j\pos{p+\tau}$. Under Assumption~\ref{as:noerror}, consider any
+acquisition procedure for $j$ started at belief $\pi$: an adaptive sequence of sensing actions of total cost $F$,
+followed by a decision on the class, and let $G$ be its gain in the value of \eqref{eq:P} over leaving the class
+unestablished. Then $\E_\pi[G]\le e_j(\pi)$. Consequently, (i)~a procedure with $\E_\pi[F]>e_j(\pi)$ has negative
+expected net value, and (ii)~on a component for which nothing has been spent, the test $e_j(\pi)\ge f_a$ excludes no
+action $a$, of cost $f_a$, whose expected net value is positive.
+\end{proposition}
+
+The value of a class is thus \emph{defined} through the planning model, as a difference of two optimal values of
+\eqref{eq:P}, and \emph{bounded} by a quantity that needs only masses, volumes and the price list: no solve and no
+labour price enter the bound. Using such a bound as a necessary condition for buying information is standard
+\citep{howard1966,claxton1996economic}; the proposition adds the closed form.
+
+\paragraph{The acquisition chain.} For each component the chain records the free evidence and then considers the
+paid actions in a fixed, cheapest-first order. Let $b_j$ be the cumulative cost of the paid actions already
+performed for $j$, kept in a journal across runs. Action $a$ is performed only if the class is not yet accepted, the
+action applies, and
+\begin{equation}\label{eq:test}
+e_j(\pi)\ \ge\ b_j+f_a ,
+\end{equation}
+after which $b_j\leftarrow b_j+f_a$ and $\pi$ is updated with the answer. The chain then ends in one of three
+ways. It \emph{accepts} the most probable class $\hat c\ne o$ without review if $\pi(\hat c)$ reaches a
+threshold and the value at risk $(1-\pi(\hat c))\,M_j\max_cv(c)$, the maximum being over the classes $\pi$ still
+holds plausible, is below the cost $f_{\mathrm{rev}}$ of a human review, a cost-based reject rule
+\citep{chow1970optimum}. Otherwise it \emph{sends the component to a person} if $e_j(\pi)\ge f_{\mathrm{rev}}$, if
+the class is probable but an error would cost more than a review, or if $\hat c=o$ or the stake is unknown.
+Otherwise it \emph{leaves} the component without a class.
+
+\begin{lemma}[Budget invariant]\label{lem:budget}
+For every component $j$ and at every time, $b_j\le\bar e_j$. Consequently the total spending on a bill of materials
+is at most $\sum_j\bar e_j$ whatever the sensing actions answer; a component with $\bar e_j<\min_af_a$ triggers no
+paid action, in particular no call to a language model; and neither does a component whose stake is unknown.
+\end{lemma}
+
+The lemma is elementary; it is what makes the scheme safe to run unattended on a bill of materials of any size.
+Once something has been spent, test \eqref{eq:test} charges past spending against the stake: it is a budget rule,
+stricter than (ii), which can forgo an action whose marginal value exceeds its cost. We accept this because the
+stake is an upper bound, not the value. In metareasoning terms the chain is a myopic, fixed-order policy for costed
+sensing actions in a belief state; ranking actions by expected value per unit cost is not implemented. If
+$\pi$ is the posterior of a correctly specified evidence model, the stake is a martingale along the chain
+(Supplement, Section~A): no action is justified by the hope that it will raise the stake.
+
+\paragraph{A lesson from simulation.} The reliabilities of the sensing actions are estimated from human validations
+in two strata: components sent to a person, and components shown to nobody (accepted, or left), of which a random
+sample is audited. An earlier version counted the left components in the first stratum; a closed-loop simulation,
+not a proof, showed that errors found among contested, high-stake components were then attributed to every
+component nobody looks at.
+
+\section{An LLM-Driven Executor with a Fixed-Plan Fallback}\label{sec:executor}
+
+Producing the decision is itself a plan of analysis steps: check the installation, run the computations of
+Sections~\ref{sec:structure} to~\ref{sec:yields}, read the decision indicators, read the limits and the missing
+data, run the acquisition chain, read the review queue, then write a decision note for the manager. This \emph{fixed
+plan} is model-free: it runs the steps in a set order and fills a template note. When a language model is connected,
+a tool-using loop \citep{yao2023react} replaces the set order: at each turn the model names one tool and its
+arguments, reads the result and continues; it then writes the note from the tool outputs alone, and a second pass
+appends reservations. The model computes nothing and decides nothing about the line: the disposition plan and every
+number come from the solver, the division of labour of the LLM-Modulo view \citep{kambhampati2024llms}.
+
+\paragraph{Design invariant.} Whatever the model outputs: (i)~the effects of a run are those of the listed tools,
+since a request for any other tool returns an error message and executes nothing, undeclared arguments are dropped,
+and the number of turns is bounded; (ii)~every numeral of the issued note that has decimals or is at least ten
+either matches a numeral of the tool outputs (exactly, at the note's rounding, or as the percentage of a proportion)
+or is listed in a warning at the head of the note; (iii)~if the model becomes unavailable, while choosing tools or
+while writing, answers
+unreadably twice in a row, or exhausts its turns, the run ends with the fixed plan and the template note.
+
+These are properties of a code path, checked by tests and by the adversarial experiment of
+Section~\ref{sec:experiments}, not a theorem about language models. The numeric check is a program run after the
+last model call, in the spirit of quantity verification for generated text \citep{zhao2020reducing}; unlike
+symbolic references \citep{hennigen2023towards} it constrains the output after generation, not by construction.
+Small integers are exempt, a number that exists in the outputs can still sit in a wrong sentence, and matching at
+rounding or as a percentage allows false passes. Only stand-in models have been run so far.
+
+\section{Experiments}\label{sec:experiments}
+
+\paragraph{Set-up and reproducibility.} \emph{All experiments are synthetic: none of their numbers describes the
+repair centre.} They ran on an \EnvProcesseur{} machine (\EnvCoeurs{} cores) under \EnvSysteme, with
+Python~\EnvPython, NumPy~\EnvNumpy, pandas~\EnvPandas{} and SciPy~\EnvScipy. The exact reference solver is HiGHS,
+called through SciPy's \texttt{linprog} with default options. Our code is a single Python process without explicit
+parallelism; no time or memory limit was imposed, every run completed, and memory use was not recorded. All draws
+use fixed seeds and one command regenerates every number and table. Instances come from one generator: for each
+unit type, opening, extraction, test and sorting times, yields, reuse values, masses, recycler prices, transport
+costs and the number of units per period are drawn independently and uniformly from fixed ranges; labour and
+treatment costs are constants; a rough opening may be longer than a careful one, so Assumption~\ref{as:nested} can
+fail and the routine of Remark~\ref{rem:twolevel} is exercised. Hours are a multiple of the \emph{need}, the hours
+an unconstrained solve uses. Ranges, seeds, instance counts and commands are in the Supplement, Section~C; code,
+tests and generators are to be provided as anonymised supplementary material. No language model was queried:
+wherever a model appears, a stand-in with simulated reliabilities or a scripted adversary took its place.
+\apres{for every language-model step: exact identifier and version of the open-weight model, decoding parameters,
+prompts (in full in the supplement), dates of the runs, and the behaviour of the executor with that model (turns
+used, runs that fell back to the fixed plan, numerals flagged).}
+
+\begin{table}[t]
+\centering\small
+\caption{Synthetic instances. (a)~Pricing one unit type at \SynPrixValeurs{} labour prices; columns: components per
+type; number of plans; milliseconds per type, set-up included, by enumeration of the plans and by the closed form
+of Section~\ref{sec:structure} (a dash: not attempted). (b)~Solving \eqref{eq:P} by bisection and splitting;
+columns: unit types; components per type; wall-clock seconds for one solve; types split between two plans in the
+solution returned.}\label{tab:solver}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+\multicolumn{1}{@{}l}{(a) Components} & Plans & Enumeration & Closed form \\
+\midrule
+\corps{t_prix}
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+\multicolumn{1}{@{}l}{(b) Types} & Components & Seconds & Split types \\
+\midrule
+\corps{t_exactitude}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Exactness and scaling.} On \SynExactInstances{} small instances, whose plans can be enumerated and handed
+to the exact solver, the optimal value returned by bisection and splitting differs from the solver's by at most
+$\SynExactEcart$ in relative terms. Table~\ref{tab:solver}(a) compares two ways of pricing a unit type: enumerating
+its plans, and the closed form. They agree to $\SynPrixEcart$ in absolute value wherever both run. The number of
+plans triples with each component and enumeration is out of reach beyond a dozen; the closed form prices a unit of
+\SynPrixGrand{} components in \SynPrixGrandTemps{}~ms. Table~\ref{tab:solver}(b) gives solution times of the whole
+programme in our unoptimised implementation: the largest instance, \SynExactGrandTypes{} types of
+\SynExactGrandComposants{} components, takes \SynExactGrandSecondes{}~s, and no solution has more than one split
+type (Proposition~\ref{prop:split}). The exact solver cannot be given the plans of such instances, so we make no
+speed comparison with it.
+
+\begin{table}[t]
+\centering\small
+\caption{Variability gap on a synthetic line. (a)~Sample gap $\hat\Gamma_T$ as a share of the fluid value, by law of
+the weekly arrivals; columns: coefficient of variation (CV) of total weekly arrivals, then the gap when hours are
+0.5, 0.8 and 1.2 times the need. (b)~Gap, and share of it recovered by a carry-over stock policy with unlimited
+stock and with a stock capped at \SynTamponBorne{} weeks of mean arrivals, at hours \SynTamponPart{} times the
+need.}\label{tab:gap}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+(a) Weekly arrivals & CV & 0.5 & 0.8 & 1.2 \\
+\midrule
+\corps{t_variabilite}
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+(b) Weekly arrivals & Gap & Unlimited & Capped \\
+\midrule
+\corps{t_tampon}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{How much can a dynamic policy gain?} Table~\ref{tab:gap}(a) computes the sample gap on a line of
+\SynGammaTypes{} unit types over \SynGammaSemaines{} weeks, for arrivals with the same means and increasing
+dispersion. With a constant flow the gap is zero, as it must be. It grows with dispersion and shrinks as hours
+become plentiful, and reaches \SynGammaMax{} of the fluid value in the most dispersed, most constrained case.
+Table~\ref{tab:gap}(b) then tests a simple policy over \SynTamponSemaines{} weeks: keep the unprocessed units of
+the types worth processing and solve \eqref{eq:P} each week on stock plus arrivals. With
+unlimited stock this carry-over policy recovers between \SynTamponMin{} and \SynTamponMax{} of the gap, a capped
+stock recovers no more, and neither ever exceeds bound \eqref{eq:pathwise}. The remainder is an upper bound on what
+better policies could add, not a promise: we do not know how much of it is attainable.
+
+\begin{table}[t]
+\centering\small
+\caption{Learning yields on synthetic instances of \eqref{eq:P} with wrong priors (\SynLPTypes{} unit types,
+\SynLPPeriodes{} periods, \SynLPGraines{} seeds). Columns: policy; cumulative regret as a share of the
+oracle's cumulative value, mean over seeds; its range over seeds; copies tested over the horizon
+(mean).}\label{tab:learning}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Policy & Regret & Range over seeds & Copies tested \\
+\midrule
+\corps{t_apprentissage_lp}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Learning yields that the prior gets wrong.} In Table~\ref{tab:learning} the prior mean of each yield is
+the true value scaled down or up, with equal probability, and hours are \SynLPPart{} times the need. Regret is the
+oracle's margin minus the margin of the executed plan evaluated at the true yields. The rule that never updates
+loses \SynLPPrior{} of the oracle's value and the greedy rule \SynLPGlouton, although it does test copies;
+posterior sampling loses \SynLPTS{} and tests more (curves in the Supplement, Section~B). Across seeds the regret
+of posterior sampling stays between \SynLPTSMin{} and \SynLPTSMax, while that of the greedy rule ranges from
+\SynLPGloutonMin{} to \SynLPGloutonMax{} and that of the rule that never updates from \SynLPPriorMin{} to
+\SynLPPriorMax. Posterior sampling has the lower regret on \SynLPTSMieux{} of the \SynLPGraines{} seeds and is far
+less variable; the ranges of the greedy rule and of the prior overlap almost entirely, and we make no claim about
+their difference.
+
+\paragraph{Information gathering.} On a synthetic bill of materials of \SynChainePieces{} components with
+log-normal annual masses and simulated sensing actions, with costs of \CoutDescription{} to \CoutExtraction{} per
+paid action and \CoutRevue{} per human review, the chain makes \SynChaineAppels{} model calls where reading the
+description, reading a document and checking the class of every component would take \SynChaineExhaustif, and no
+component is charged above its ceiling: the largest ratio of spending to ceiling is \SynChaineRatio{}
+(Lemma~\ref{lem:budget}). Compared with
+alternatives on \SynPolGraines{} seeds (Supplement, Section~B), test \eqref{eq:test} saves \SynPolEconomieAppels{}
+of the model calls of the same chain without it but hardly changes net value: \SynPolBudgetPart{} of the value of
+an oracle that knows every class for free, against \SynPolSansBudgetPart, a difference well inside the range across
+seeds (\SynPolBudgetMin{} to \SynPolBudgetMax). With these costs a model call is cheap and the scarce resource is
+the reviewer. What matters is that budgets follow stakes: the same chain with masses permuted among components
+reaches \SynPolAveuglePart.
+
+\paragraph{Containment of the executor.} A scripted adversary answered the executor with requests for unlisted
+tools, listed tools with hostile arguments, unreadable text, failures and premature terminations. Over
+\SynConfEpisodes{} episodes and \SynConfTours{} model turns, \SynConfHorsListe{} requests named an unlisted tool;
+\SynConfExecutees{} of them executed anything and \SynConfRefus{} refusals were logged; \SynConfExceptions{}
+exceptions escaped, \SynConfDepassements{} episodes exceeded the turn bound, and \SynConfReplis{} episodes ended in
+the fixed plan. This checks the code path against one adversary and says nothing about the choices of a real model.
+
+\section{Limitations and Conclusion}\label{sec:conclusion}
+
+\emph{No field data.} Every number above is synthetic; the Supplement, Section~B, shows the form of the system's
+outputs on fictional demonstration data. \apres{a field section: unit types modelled and left out for missing
+parameters; the price of labour $\mu^\ast$ and the staffing decision it supported; the sample gap $\hat\Gamma_T$ on
+the site's arrival history and whether a stock policy was built; which yield priors teardown data corrected; how
+many components the acquisition chain settled, sent to review or left, and at what cost; what the planners did with
+the decision note.}
+
+\emph{Model.} The period problem is a static linear programme: sequencing is abstracted into nested access levels,
+and precedence constraints or order-dependent times would need a richer model. The implementation covers three
+dispositions and two levels; Proposition~\ref{prop:pricing} holds for any finite sets but the general routine is not
+coded. Assumption~\ref{as:indep} is doubtful, since a unit scrapped for one cause may have correlated damage, and
+with it goes the restriction to plans without branches. Demand for reused parts is assumed to absorb the supply. The
+decision maker is risk-neutral.
+
+\emph{Dynamics and learning.} The dynamic problem with stock is stated but not solved; the fluid bound is not
+tight in general, takes margins as known, and can certify only that little is to be gained. No regret bound is
+claimed for posterior sampling. The acquisition chain follows a fixed order and its budget rule is conservative; the
+stake is an
+upper bound, not a value. The executor's invariant constrains effects and numerals, not the meaning of sentences.
+
+\emph{Conclusion.} Disposition under a labour budget is an oversubscribed planning problem that one price
+organises: it selects the plan of every unit without enumeration, sets the bench threshold, and values an extra
+hour. The fluid gap bounds, from the arrival history and before anything is built, what a dynamic policy could
+add, and a closed-form stake keeps the purchase of missing information within its value. Whether this holds up on a
+real line is for the field data to answer.
+\label{fin:contenu}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\section*{Ethical Impact Statement}
+
+The work aims at reusing components and sorting materials that currently leave as bulk waste; whether this yields a
+net environmental or economic benefit at a given site is an empirical question that this paper, which has no field
+data, does not answer. Teardown and testing are done by operators: the model prices their hours but represents
+neither their safety nor their workload, and a labour price used as a bench threshold should not become a
+pace-setting device. Reused components return to the repair of medical equipment: a yield describes the outcome of a
+test, not long-term reliability, and any reuse must follow the centre's quality and regulatory procedures, which are
+outside the model. The language model only orders tool calls and writes a note whose numbers are checked; decisions
+remain with people, and human review is the ground truth of the information-gathering scheme. No data from the site
+appear in this paper.
+
+\end{document}

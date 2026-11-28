@@ -1,0 +1,418 @@
+\begin{thebibliography}{50}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Adelman and Mersereau(2008)]{adelman2008relaxations}
+Daniel Adelman and Adam~J. Mersereau.
+\newblock Relaxations of weakly coupled stochastic dynamic programs.
+\newblock \emph{Operations Research}, 56\penalty0 (3):\penalty0 712--727, 2008.
+\newblock \doi{10.1287/opre.1070.0445}.
+\newblock record seen through a search extract; to re-check on the publisher's
+  page.
+
+\bibitem[Balseiro et~al.(2024)Balseiro, Besbes, and
+  Pizarro]{balseiro2024survey}
+Santiago~R. Balseiro, Omar Besbes, and Dana Pizarro.
+\newblock Survey of dynamic resource-constrained reward collection problems:
+  Unified model and analysis.
+\newblock \emph{Operations Research}, 72\penalty0 (5):\penalty0 2168--2189,
+  2024.
+\newblock \doi{10.1287/opre.2023.2441}.
+\newblock record seen through a search extract; to re-check on the publisher's
+  page.
+
+\bibitem[Benton et~al.(2009)Benton, Do, and Kambhampati]{benton2009anytime}
+J.~Benton, Minh Do, and Subbarao Kambhampati.
+\newblock Anytime heuristic search for partial satisfaction planning.
+\newblock \emph{Artificial Intelligence}, 173\penalty0 (5--6):\penalty0
+  562--592, 2009.
+\newblock cited from memory; details to verify.
+
+\bibitem[Birge(1982)]{birge1982value}
+John~R. Birge.
+\newblock The value of the stochastic solution in stochastic linear programs
+  with fixed recourse.
+\newblock \emph{Mathematical Programming}, 24\penalty0 (1):\penalty0 314--325,
+  1982.
+\newblock cited from memory; details to verify.
+
+\bibitem[Brown and Smith(2020)]{brown2020index}
+David~B. Brown and James~E. Smith.
+\newblock Index policies and performance bounds for dynamic selection problems.
+\newblock \emph{Management Science}, 66\penalty0 (7):\penalty0 3029--3050,
+  2020.
+\newblock \doi{10.1287/mnsc.2019.3342}.
+\newblock record seen through a search extract; to re-check on the publisher's
+  page.
+
+\bibitem[Brown and Zhang(2022)]{brown2022dynamic}
+David~B. Brown and Jingwei Zhang.
+\newblock Dynamic programs with shared resources and signals: Dynamic fluid
+  policies and asymptotic optimality.
+\newblock \emph{Operations Research}, 70\penalty0 (5):\penalty0 3015--3033,
+  2022.
+\newblock \doi{10.1287/opre.2021.2181}.
+\newblock record seen through a search extract; to re-check on the publisher's
+  page.
+
+\bibitem[Brown and Zhang(2023)]{brown2023strength}
+David~B. Brown and Jingwei Zhang.
+\newblock Technical note---on the strength of relaxations of weakly coupled
+  stochastic dynamic programs.
+\newblock \emph{Operations Research}, 71\penalty0 (6):\penalty0 2374--2389,
+  2023.
+\newblock \doi{10.1287/opre.2022.2287}.
+\newblock record seen through a search extract; to re-check on the publisher's
+  page.
+
+\bibitem[Brown et~al.(2010)Brown, Smith, and Sun]{brown2010information}
+David~B. Brown, James~E. Smith, and Peng Sun.
+\newblock Information relaxations and duality in stochastic dynamic programs.
+\newblock \emph{Operations Research}, 58\penalty0 (4):\penalty0 785--801, 2010.
+\newblock cited from memory; details to verify.
+
+\bibitem[Bumpensanti and Wang(2020)]{bumpensanti2020resolving}
+Pornpawee Bumpensanti and He~Wang.
+\newblock A re-solving heuristic with uniformly bounded loss for network
+  revenue management.
+\newblock \emph{Management Science}, 66\penalty0 (7):\penalty0 2993--3009,
+  2020.
+\newblock \doi{10.1287/mnsc.2019.3365}.
+\newblock record seen through a search extract; to re-check on the publisher's
+  page.
+
+\bibitem[Chow(1970)]{chow1970optimum}
+C.~K. Chow.
+\newblock On optimum recognition error and reject tradeoff.
+\newblock \emph{IEEE Transactions on Information Theory}, 16\penalty0
+  (1):\penalty0 41--46, 1970.
+\newblock cited from memory; details to verify.
+
+\bibitem[Claxton and Posnett(1996)]{claxton1996economic}
+Karl Claxton and John Posnett.
+\newblock An economic approach to clinical trial design and research
+  priority-setting.
+\newblock \emph{Health Economics}, 5\penalty0 (6):\penalty0 513--524, 1996.
+\newblock cited from memory; details to verify.
+
+\bibitem[Duff(2002)]{duff2002optimal}
+Michael~O'Gordon Duff.
+\newblock \emph{Optimal Learning: Computational Procedures for {B}ayes-Adaptive
+  {M}arkov Decision Processes}.
+\newblock PhD thesis, University of Massachusetts Amherst, 2002.
+\newblock cited from memory; details to verify.
+
+\bibitem[Dyer(1984)]{dyer1984algorithm}
+Martin~E. Dyer.
+\newblock An {$O(n)$} algorithm for the multiple-choice knapsack linear
+  program.
+\newblock \emph{Mathematical Programming}, 29\penalty0 (1):\penalty0 57--63,
+  1984.
+\newblock \doi{10.1007/BF02591729}.
+\newblock record seen through a search extract; to re-check on the publisher's
+  page.
+
+\bibitem[Ferreira et~al.(2018)Ferreira, Simchi-Levi, and Wang]{ferreira2018}
+Kris~Johnson Ferreira, David Simchi-Levi, and He~Wang.
+\newblock Online network revenue management using {T}hompson sampling.
+\newblock \emph{Operations Research}, 66\penalty0 (6):\penalty0 1586--1602,
+  2018.
+
+\bibitem[Gallego and van Ryzin(1994)]{gallego1994optimal}
+Guillermo Gallego and Garrett van Ryzin.
+\newblock Optimal dynamic pricing of inventories with stochastic demand over
+  finite horizons.
+\newblock \emph{Management Science}, 40\penalty0 (8):\penalty0 999--1020, 1994.
+\newblock \doi{10.1287/mnsc.40.8.999}.
+\newblock record seen through a search extract; to re-check on the publisher's
+  page.
+
+\bibitem[Hawkins(2003)]{hawkins2003lagrangian}
+Jeffrey~Thomas Hawkins.
+\newblock \emph{A {L}agrangian Decomposition Approach to Weakly Coupled Dynamic
+  Optimization Problems and Its Applications}.
+\newblock PhD thesis, Massachusetts Institute of Technology, Cambridge, MA,
+  2003.
+\newblock URL \url{http://hdl.handle.net/1721.1/29599}.
+\newblock the repository record spells the first word of the title
+  ``Langrangian''.
+
+\bibitem[Hennigen et~al.(2023)Hennigen, Shen, Nrusimha, Gapp, Sontag, and
+  Kim]{hennigen2023towards}
+Lucas~Torroba Hennigen, Shannon Shen, Aniruddha Nrusimha, Bernhard Gapp, David
+  Sontag, and Yoon Kim.
+\newblock Towards verifiable text generation with symbolic references.
+\newblock arXiv:2311.09188, 2023.
+\newblock cited from memory; identifier and venue to verify.
+
+\bibitem[Howard(1966)]{howard1966}
+Ronald~A. Howard.
+\newblock Information value theory.
+\newblock \emph{IEEE Transactions on Systems Science and Cybernetics},
+  2\penalty0 (1):\penalty0 22--26, 1966.
+\newblock last page to verify.
+
+\bibitem[Inderfurth and Langella(2006)]{inderfurth2006}
+Karl Inderfurth and Ian~M. Langella.
+\newblock Heuristics for solving disassemble-to-order problems with stochastic
+  yields.
+\newblock \emph{OR Spectrum}, 28\penalty0 (1):\penalty0 73--99, 2006.
+
+\bibitem[Jasin and Kumar(2012)]{jasin2012resolving}
+Stefanus Jasin and Sunil Kumar.
+\newblock A re-solving heuristic with bounded revenue loss for network revenue
+  management with customer choice.
+\newblock \emph{Mathematics of Operations Research}, 37\penalty0 (2):\penalty0
+  313--345, 2012.
+\newblock \doi{10.1287/moor.1120.0537}.
+\newblock record seen through a search extract; to re-check on the publisher's
+  page.
+
+\bibitem[Kaelbling et~al.(1998)Kaelbling, Littman, and
+  Cassandra]{kaelbling1998planning}
+Leslie~Pack Kaelbling, Michael~L. Littman, and Anthony~R. Cassandra.
+\newblock Planning and acting in partially observable stochastic domains.
+\newblock \emph{Artificial Intelligence}, 101\penalty0 (1--2):\penalty0
+  99--134, 1998.
+\newblock cited from memory; details to verify.
+
+\bibitem[Kambhampati et~al.(2024)Kambhampati, Valmeekam, Guan, Verma, Stechly,
+  Bhambri, Saldyt, and Murthy]{kambhampati2024llms}
+Subbarao Kambhampati, Karthik Valmeekam, Lin Guan, Mudit Verma, Kaya Stechly,
+  Siddhant Bhambri, Lucas~Paul Saldyt, and Anil~B. Murthy.
+\newblock Position: {LLMs} can't plan, but can help planning in {LLM}-modulo
+  frameworks.
+\newblock In \emph{Proceedings of the 41st International Conference on Machine
+  Learning}, volume 235 of \emph{Proceedings of Machine Learning Research},
+  pages 22895--22907. PMLR, 2024.
+\newblock author list to check against the proceedings page.
+
+\bibitem[Kellerer et~al.(2004)Kellerer, Pferschy, and
+  Pisinger]{kellerer2004knapsack}
+Hans Kellerer, Ulrich Pferschy, and David Pisinger.
+\newblock \emph{Knapsack Problems}.
+\newblock Springer, Berlin, Heidelberg, 2004.
+\newblock ISBN 978-3-540-40286-2.
+\newblock \doi{10.1007/978-3-540-24777-7}.
+\newblock record seen through a search extract; to re-check on the publisher's
+  page.
+
+\bibitem[Krikke et~al.(1998)Krikke, van Harten, and Schuur]{krikke1998}
+H.~R. Krikke, A.~van Harten, and P.~C. Schuur.
+\newblock On a medium term product recovery and disposal strategy for durable
+  assembly products.
+\newblock \emph{International Journal of Production Research}, 36\penalty0
+  (1):\penalty0 111--139, 1998.
+\newblock last page given as 139 or 140 depending on the record.
+
+\bibitem[Lambert(2003)]{lambert2003disassembly}
+A.~J.~D. Lambert.
+\newblock Disassembly sequencing: A survey.
+\newblock \emph{International Journal of Production Research}, 41\penalty0
+  (16):\penalty0 3721--3759, 2003.
+\newblock cited from memory; details to verify.
+
+\bibitem[Liu et~al.(2023)Liu, Jiang, Zhang, Liu, Zhang, Biswas, and
+  Stone]{liu2023llmp}
+Bo~Liu, Yuqian Jiang, Xiaohan Zhang, Qiang Liu, Shiqi Zhang, Joydeep Biswas,
+  and Peter Stone.
+\newblock {LLM+P}: Empowering large language models with optimal planning
+  proficiency.
+\newblock arXiv:2304.11477, 2023.
+\newblock record seen through a search extract; to re-check on the publisher's
+  page.
+
+\bibitem[Madansky(1960)]{madansky1960}
+Albert Madansky.
+\newblock Inequalities for stochastic linear programming problems.
+\newblock \emph{Management Science}, 6\penalty0 (2):\penalty0 197--204, 1960.
+\newblock details to verify.
+
+\bibitem[Meacham et~al.(1999)Meacham, Uzsoy, and Venkatadri]{meacham1999}
+A.~Meacham, R.~Uzsoy, and U.~Venkatadri.
+\newblock Optimal disassembly configurations for single and multiple products.
+\newblock \emph{Journal of Manufacturing Systems}, 18\penalty0 (5):\penalty0
+  311--322, 1999.
+\newblock volume and pages to verify.
+
+\bibitem[Meuleau et~al.(1998)Meuleau, Hauskrecht, Kim, Peshkin, Kaelbling,
+  Dean, and Boutilier]{meuleau1998solving}
+Nicolas Meuleau, Milos Hauskrecht, Kee-Eung Kim, Leonid Peshkin, Leslie~Pack
+  Kaelbling, Thomas Dean, and Craig Boutilier.
+\newblock Solving very large weakly coupled {M}arkov decision processes.
+\newblock In \emph{Proceedings of the Fifteenth National Conference on
+  Artificial Intelligence (AAAI-98)}, pages 165--172. AAAI Press / MIT Press,
+  1998.
+\newblock record seen through a search extract; to re-check on the publisher's
+  page.
+
+\bibitem[Michel et~al.(2009)Michel, Perrot, and Vanderbeck]{michel2009knapsack}
+S.~Michel, N.~Perrot, and F.~Vanderbeck.
+\newblock Knapsack problems with setups.
+\newblock \emph{European Journal of Operational Research}, 196\penalty0
+  (3):\penalty0 909--918, 2009.
+\newblock cited from memory; details to verify.
+
+\bibitem[Osband et~al.(2013)Osband, Russo, and Van~Roy]{osband2013more}
+Ian Osband, Daniel Russo, and Benjamin Van~Roy.
+\newblock (more) efficient reinforcement learning via posterior sampling.
+\newblock In \emph{Advances in Neural Information Processing Systems 26}, pages
+  3003--3011, 2013.
+\newblock cited from memory; details to verify.
+
+\bibitem[Reveliotis(2007)]{reveliotis2007}
+Spyros~A. Reveliotis.
+\newblock Uncertainty management in optimal disassembly planning through
+  learning-based strategies.
+\newblock \emph{IIE Transactions}, 39\penalty0 (6):\penalty0 645--658, 2007.
+
+\bibitem[Russell and Wefald(1991)]{russell1991principles}
+Stuart Russell and Eric Wefald.
+\newblock Principles of metareasoning.
+\newblock \emph{Artificial Intelligence}, 49\penalty0 (1--3):\penalty0
+  361--395, 1991.
+\newblock cited from memory; details to verify.
+
+\bibitem[Russo and Van~Roy(2014)]{russo2014}
+Daniel Russo and Benjamin Van~Roy.
+\newblock Learning to optimize via posterior sampling.
+\newblock \emph{Mathematics of Operations Research}, 39\penalty0 (4):\penalty0
+  1221--1243, 2014.
+
+\bibitem[Ryzhov and Powell(2012)]{ryzhov2012information}
+Ilya~O. Ryzhov and Warren~B. Powell.
+\newblock Information collection for linear programs with uncertain objective
+  coefficients.
+\newblock \emph{SIAM Journal on Optimization}, 22\penalty0 (4):\penalty0
+  1344--1368, 2012.
+\newblock cited from memory; details to verify.
+
+\bibitem[Sinha and Zoltners(1979)]{sinha1979multiple}
+Prabhakant Sinha and Andris~A. Zoltners.
+\newblock The multiple-choice knapsack problem.
+\newblock \emph{Operations Research}, 27\penalty0 (3):\penalty0 503--515, 1979.
+\newblock \doi{10.1287/opre.27.3.503}.
+\newblock record seen through a search extract; to re-check on the publisher's
+  page.
+
+\bibitem[Smith(2004)]{smith2004choosing}
+David~E. Smith.
+\newblock Choosing objectives in over-subscription planning.
+\newblock In Shlomo Zilberstein, Jana Koehler, and Sven Koenig, editors,
+  \emph{Proceedings of the Fourteenth International Conference on Automated
+  Planning and Scheduling (ICAPS 2004)}, pages 393--401, Whistler, British
+  Columbia, Canada, 2004. AAAI Press.
+\newblock record seen through a search extract; to re-check on the publisher's
+  page.
+
+\bibitem[Talluri and van Ryzin(1998)]{talluri1998analysis}
+Kalyan Talluri and Garrett van Ryzin.
+\newblock An analysis of bid-price controls for network revenue management.
+\newblock \emph{Management Science}, 44\penalty0 (11-part-1):\penalty0
+  1577--1593, 1998.
+\newblock \doi{10.1287/mnsc.44.11.1577}.
+\newblock record seen through a search extract; to re-check on the publisher's
+  page.
+
+\bibitem[Teunter(2006)]{teunter2006}
+Ruud~H. Teunter.
+\newblock Determining optimal disassembly and recovery strategies.
+\newblock \emph{Omega}, 34\penalty0 (6):\penalty0 533--537, 2006.
+
+\bibitem[Thompson(1933)]{thompson1933}
+William~R. Thompson.
+\newblock On the likelihood that one unknown probability exceeds another in
+  view of the evidence of two samples.
+\newblock \emph{Biometrika}, 25\penalty0 (3/4):\penalty0 285--294, 1933.
+\newblock details to verify.
+
+\bibitem[Valmeekam et~al.(2023)Valmeekam, Marquez, Sreedharan, and
+  Kambhampati]{valmeekam2023planning}
+Karthik Valmeekam, Matthew Marquez, Sarath Sreedharan, and Subbarao
+  Kambhampati.
+\newblock On the planning abilities of large language models -- a critical
+  investigation.
+\newblock In \emph{Advances in Neural Information Processing Systems 36
+  (NeurIPS 2023)}, 2023.
+\newblock arXiv:2305.15771; page range not confirmed.
+
+\bibitem[van~den Briel et~al.(2004)van~den Briel, Sanchez, Do, and
+  Kambhampati]{vandenbriel2004effective}
+Menkes van~den Briel, Romeo Sanchez, Minh~B. Do, and Subbarao Kambhampati.
+\newblock Effective approaches for partial satisfaction (over-subscription)
+  planning.
+\newblock In \emph{Proceedings of the 19th National Conference on Artificial
+  Intelligence (AAAI)}, pages 562--569, 2004.
+\newblock cited from memory; details to verify.
+
+\bibitem[Vera and Banerjee(2021)]{vera2021bayesian}
+Alberto Vera and Siddhartha Banerjee.
+\newblock The {B}ayesian prophet: A low-regret framework for online decision
+  making.
+\newblock \emph{Management Science}, 67\penalty0 (3):\penalty0 1368--1391,
+  2021.
+\newblock \doi{10.1287/mnsc.2020.3624}.
+\newblock record seen through a search extract; to re-check on the publisher's
+  page.
+
+\bibitem[Wang and Chen(2018)]{wang2018}
+Siwei Wang and Wei Chen.
+\newblock Thompson sampling for combinatorial semi-bandits.
+\newblock In \emph{Proceedings of the 35th International Conference on Machine
+  Learning}, volume~80 of \emph{PMLR}, pages 5114--5122, 2018.
+
+\bibitem[Weber and Weiss(1990)]{weber1990index}
+Richard~R. Weber and Gideon Weiss.
+\newblock On an index policy for restless bandits.
+\newblock \emph{Journal of Applied Probability}, 27:\penalty0 637--648, 1990.
+\newblock \doi{10.2307/3214547}.
+\newblock record seen through a search extract; to re-check on the publisher's
+  page.
+
+\bibitem[Whittle(1988)]{whittle1988restless}
+Peter Whittle.
+\newblock Restless bandits: Activity allocation in a changing world.
+\newblock \emph{Journal of Applied Probability}, 25\penalty0 (A):\penalty0
+  287--298, 1988.
+\newblock \doi{10.2307/3214163}.
+\newblock record seen through a search extract; to re-check on the publisher's
+  page.
+
+\bibitem[Willems et~al.(2006)Willems, Dewulf, and Duflou]{willems2006can}
+B.~Willems, W.~Dewulf, and J.~R. Duflou.
+\newblock Can large-scale disassembly be profitable? {A} linear programming
+  approach to quantifying the turning point to make disassembly economically
+  viable.
+\newblock \emph{International Journal of Production Research}, 44\penalty0
+  (6):\penalty0 1125--1146, 2006.
+\newblock cited from memory; details to verify.
+
+\bibitem[Yao et~al.(2023)Yao, Zhao, Yu, Du, Shafran, Narasimhan, and
+  Cao]{yao2023react}
+Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan,
+  and Yuan Cao.
+\newblock {ReAct}: Synergizing reasoning and acting in language models.
+\newblock In \emph{Proceedings of the 11th International Conference on Learning
+  Representations (ICLR 2023)}, 2023.
+\newblock arXiv:2210.03629.
+
+\bibitem[Zemel(1980)]{zemel1980linear}
+Eitan Zemel.
+\newblock The linear multiple choice knapsack problem.
+\newblock \emph{Operations Research}, 28\penalty0 (6):\penalty0 1412--1423,
+  1980.
+\newblock \doi{10.1287/opre.28.6.1412}.
+\newblock record seen through a search extract; to re-check on the publisher's
+  page.
+
+\bibitem[Zhao et~al.(2020)Zhao, Cohen, and Webber]{zhao2020reducing}
+Zheng Zhao, Shay~B. Cohen, and Bonnie Webber.
+\newblock Reducing quantity hallucination in abstractive summarization.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  EMNLP 2020}, pages 2237--2249, 2020.
+\newblock cited from memory; details to verify.
+
+\end{thebibliography}

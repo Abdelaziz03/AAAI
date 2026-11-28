@@ -504,6 +504,7 @@ def exp_apprentissage_lp(graine: int = GRAINE, periodes: int = 40, types: int = 
     politiques = ["Prior mean, never updated", "Greedy (posterior mean)", "Posterior sampling (TS-LP)"]
     courbes = {p: np.zeros(periodes) for p in politiques}
     testees, oracle_total = {p: 0.0 for p in politiques}, 0.0
+    parts = {p: [] for p in politiques}                              # regret final de chaque graine, en part de la valeur de son oracle
     for s in range(graines):
         rng = np.random.default_rng(graine + s)
         vrais = {f"T{i}": type_synthetique(rng, int(rng.integers(3, 7))) for i in range(types)}
@@ -528,6 +529,8 @@ def exp_apprentissage_lp(graine: int = GRAINE, periodes: int = 40, types: int = 
                 detail = mod_ligne.optimiser_ligne(ligne, crus)["detail"]
                 cumul += oracle - _marge_vraie(detail, valeurs, vrais)
                 courbes[pol][k_] += cumul / graines
+                if k_ == periodes - 1:
+                    parts[pol].append(cumul / (periodes * oracle))
                 if pol != politiques[0]:
                     for _, r in detail[detail["Décision"].eq("traiter")].iterrows():
                         f = r["Type de FRU"]
@@ -538,8 +541,9 @@ def exp_apprentissage_lp(graine: int = GRAINE, periodes: int = 40, types: int = 
                             ab[(f, p)][1] += n - bons
                             testees[pol] += n / graines
     rangs = [{"politique": p, "regret": float(courbes[p][-1]), "part": float(courbes[p][-1] / (periodes * oracle_total / graines)), "testees": testees[p],
-              "courbe": list(courbes[p])} for p in politiques]
-    return {"rangs": rangs, "periodes": periodes, "types": types, "graines": graines, "part": part}
+              "part_min": float(min(parts[p])), "part_max": float(max(parts[p])), "courbe": list(courbes[p])} for p in politiques]
+    mieux = sum(1 for a, b in zip(parts[politiques[2]], parts[politiques[1]]) if a < b)        # graines où le tirage a posteriori regrette moins que la règle gloutonne
+    return {"rangs": rangs, "periodes": periodes, "types": types, "graines": graines, "part": part, "ts_mieux": int(mieux)}
 
 
 # --------------------------------------------------------------------------- agents : un modèle qui répond n'importe quoi

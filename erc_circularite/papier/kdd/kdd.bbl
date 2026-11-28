@@ -1,0 +1,651 @@
+%%% -*-BibTeX-*-
+%%% Do NOT edit. File created by BibTeX with style
+%%% ACM-Reference-Format-Journals [18-Jan-2012].
+
+\begin{thebibliography}{40}
+
+%%% ====================================================================
+%%% NOTE TO THE USER: you can override these defaults by providing
+%%% customized versions of any of these macros before the \bibliography
+%%% command.  Each of them MUST provide its own final punctuation,
+%%% except for \shownote{}, \showDOI{}, and \showURL{}.  The latter two
+%%% do not use final punctuation, in order to avoid confusing it with
+%%% the Web address.
+%%%
+%%% To suppress output of a particular field, define its macro to expand
+%%% to an empty string, or better, \unskip, like this:
+%%%
+%%% \newcommand{\showDOI}[1]{\unskip}   % LaTeX syntax
+%%%
+%%% \def \showDOI #1{\unskip}           % plain TeX syntax
+%%%
+%%% ====================================================================
+
+\ifx \showCODEN    \undefined \def \showCODEN     #1{\unskip}     \fi
+\ifx \showDOI      \undefined \def \showDOI       #1{#1}\fi
+\ifx \showISBNx    \undefined \def \showISBNx     #1{\unskip}     \fi
+\ifx \showISBNxiii \undefined \def \showISBNxiii  #1{\unskip}     \fi
+\ifx \showISSN     \undefined \def \showISSN      #1{\unskip}     \fi
+\ifx \showLCCN     \undefined \def \showLCCN      #1{\unskip}     \fi
+\ifx \shownote     \undefined \def \shownote      #1{#1}          \fi
+\ifx \showarticletitle \undefined \def \showarticletitle #1{#1}   \fi
+\ifx \showURL      \undefined \def \showURL       {\relax}        \fi
+% The following commands are used for tagged output and should be
+% invisible to TeX
+\providecommand\bibfield[2]{#2}
+\providecommand\bibinfo[2]{#2}
+\providecommand\natexlab[1]{#1}
+\providecommand\showeprint[2][]{arXiv:#2}
+
+\bibitem[Agrawal et~al\mbox{.}(2026)]%
+        {agrawal2026gepa}
+\bibfield{author}{\bibinfo{person}{Lakshya~A. Agrawal},
+  \bibinfo{person}{Shangyin Tan}, \bibinfo{person}{Dilara Soylu},
+  \bibinfo{person}{Noah Ziems}, \bibinfo{person}{Rishi Khare},
+  \bibinfo{person}{Krista Opsahl-Ong}, \bibinfo{person}{Arnav Singhvi},
+  \bibinfo{person}{Herumb Shandilya}, \bibinfo{person}{Michael~J. Ryan},
+  \bibinfo{person}{Meng Jiang}, \bibinfo{person}{Christopher Potts},
+  \bibinfo{person}{Koushik Sen}, \bibinfo{person}{Alexandros~G. Dimakis},
+  \bibinfo{person}{Ion Stoica}, \bibinfo{person}{Dan Klein},
+  \bibinfo{person}{Matei Zaharia}, {and} \bibinfo{person}{Omar Khattab}.}
+  \bibinfo{year}{2026}\natexlab{}.
+\newblock \showarticletitle{{GEPA}: Reflective Prompt Evolution Can Outperform
+  Reinforcement Learning}. In \bibinfo{booktitle}{\emph{Proceedings of the 14th
+  International Conference on Learning Representations (ICLR 2026)}}.
+\newblock
+\newblock
+\shownote{Oral presentation. arXiv:2507.19457}.
+
+
+\bibitem[AhmadiTeshnizi et~al\mbox{.}(2024)]%
+        {ahmaditeshnizi2024optimus}
+\bibfield{author}{\bibinfo{person}{Ali AhmadiTeshnizi}, \bibinfo{person}{Wenzhi
+  Gao}, {and} \bibinfo{person}{Madeleine Udell}.}
+  \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{{OptiMUS}: Scalable Optimization Modeling with
+  ({MI}){LP} Solvers and Large Language Models}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the 41st International Conference on
+  Machine Learning}} \emph{(\bibinfo{series}{Proceedings of Machine Learning
+  Research}, Vol.~\bibinfo{volume}{235})}. \bibinfo{publisher}{PMLR},
+  \bibinfo{pages}{577--596}.
+\newblock
+\newblock
+\shownote{arXiv:2402.10172}.
+
+
+\bibitem[Balaji et~al\mbox{.}(2023)]%
+        {balaji2023caml}
+\bibfield{author}{\bibinfo{person}{Bharathan Balaji}, \bibinfo{person}{Venkata
+  Sai~Gargeya Vunnava}, \bibinfo{person}{Geoffrey Guest}, {and}
+  \bibinfo{person}{Jared Kramer}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{{CaML}: Carbon Footprinting of Household Products
+  with Zero-Shot Semantic Text Similarity}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the ACM Web Conference 2023}}.
+  \bibinfo{pages}{4004--4014}.
+\newblock
+\newblock
+\shownote{cited from memory; details to verify}.
+
+
+\bibitem[Begg and Greenes(1983)]%
+        {begg1983assessment}
+\bibfield{author}{\bibinfo{person}{Colin~B. Begg} {and}
+  \bibinfo{person}{Robert~A. Greenes}.} \bibinfo{year}{1983}\natexlab{}.
+\newblock \showarticletitle{Assessment of Diagnostic Tests When Disease
+  Verification Is Subject to Selection Bias}.
+\newblock \bibinfo{journal}{\emph{Biometrics}} \bibinfo{volume}{39},
+  \bibinfo{number}{1} (\bibinfo{year}{1983}), \bibinfo{pages}{207--215}.
+\newblock
+\newblock
+\shownote{cited from memory; details to verify}.
+
+
+\bibitem[Brinkmann et~al\mbox{.}(2025)]%
+        {brinkmann2025extractgpt}
+\bibfield{author}{\bibinfo{person}{Alexander Brinkmann}, \bibinfo{person}{Roee
+  Shraga}, {and} \bibinfo{person}{Christian Bizer}.}
+  \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{{ExtractGPT}: Exploring the Potential of Large
+  Language Models for Product Attribute Value Extraction}. In
+  \bibinfo{booktitle}{\emph{Information Integration and Web Intelligence: 26th
+  International Conference, iiWAS 2024, Bratislava, Slovak Republic, December
+  2--4, 2024, Proceedings, Part I}} \emph{(\bibinfo{series}{Lecture Notes in
+  Computer Science}, Vol.~\bibinfo{volume}{15342})}.
+  \bibinfo{publisher}{Springer}, \bibinfo{pages}{38--52}.
+\newblock
+\showISBNx{978-3-031-78090-5}
+\newblock
+\shownote{arXiv:2310.12537}.
+
+
+\bibitem[Chen et~al\mbox{.}(2024)]%
+        {chen2024frugalgpt}
+\bibfield{author}{\bibinfo{person}{Lingjiao Chen}, \bibinfo{person}{Matei
+  Zaharia}, {and} \bibinfo{person}{James Zou}.}
+  \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{{FrugalGPT}: How to Use Large Language Models While
+  Reducing Cost and Improving Performance}.
+\newblock \bibinfo{journal}{\emph{Transactions on Machine Learning Research}}
+  (\bibinfo{year}{2024}).
+\newblock
+\newblock
+\shownote{arXiv:2305.05176}.
+
+
+\bibitem[Chow(1970)]%
+        {chow1970optimum}
+\bibfield{author}{\bibinfo{person}{C.~K. Chow}.}
+  \bibinfo{year}{1970}\natexlab{}.
+\newblock \showarticletitle{On Optimum Recognition Error and Reject Tradeoff}.
+\newblock \bibinfo{journal}{\emph{IEEE Transactions on Information Theory}}
+  \bibinfo{volume}{16}, \bibinfo{number}{1} (\bibinfo{year}{1970}),
+  \bibinfo{pages}{41--46}.
+\newblock
+\newblock
+\shownote{cited from memory; details to verify}.
+
+
+\bibitem[Claxton and Posnett(1996)]%
+        {claxton1996economic}
+\bibfield{author}{\bibinfo{person}{Karl Claxton} {and} \bibinfo{person}{John
+  Posnett}.} \bibinfo{year}{1996}\natexlab{}.
+\newblock \showarticletitle{An Economic Approach to Clinical Trial Design and
+  Research Priority-Setting}.
+\newblock \bibinfo{journal}{\emph{Health Economics}} \bibinfo{volume}{5},
+  \bibinfo{number}{6} (\bibinfo{year}{1996}), \bibinfo{pages}{513--524}.
+\newblock
+\newblock
+\shownote{cited from memory; details to verify}.
+
+
+\bibitem[Dawid and Skene(1979)]%
+        {dawid1979maximum}
+\bibfield{author}{\bibinfo{person}{A.~P. Dawid} {and} \bibinfo{person}{A.~M.
+  Skene}.} \bibinfo{year}{1979}\natexlab{}.
+\newblock \showarticletitle{Maximum Likelihood Estimation of Observer
+  Error-Rates Using the {EM} Algorithm}.
+\newblock \bibinfo{journal}{\emph{Journal of the Royal Statistical Society.
+  Series C (Applied Statistics)}} \bibinfo{volume}{28}, \bibinfo{number}{1}
+  (\bibinfo{year}{1979}), \bibinfo{pages}{20--28}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.2307/2346806}
+\showDOI{\tempurl}
+\newblock
+\shownote{record seen through a search extract; to re-check on the publisher's
+  page}.
+
+
+\bibitem[Dong et~al\mbox{.}(2009)]%
+        {dong2009integrating}
+\bibfield{author}{\bibinfo{person}{Xin~Luna Dong}, \bibinfo{person}{Laure
+  Berti-Equille}, {and} \bibinfo{person}{Divesh Srivastava}.}
+  \bibinfo{year}{2009}\natexlab{}.
+\newblock \showarticletitle{Integrating Conflicting Data: The Role of Source
+  Dependence}.
+\newblock \bibinfo{journal}{\emph{Proceedings of the VLDB Endowment}}
+  \bibinfo{volume}{2}, \bibinfo{number}{1} (\bibinfo{year}{2009}),
+  \bibinfo{pages}{550--561}.
+\newblock
+\newblock
+\shownote{cited from memory; details to verify}.
+
+
+\bibitem[Dong et~al\mbox{.}(2014)]%
+        {dong2014knowledge}
+\bibfield{author}{\bibinfo{person}{Xin~Luna Dong}, \bibinfo{person}{Evgeniy
+  Gabrilovich}, \bibinfo{person}{Geremy Heitz}, \bibinfo{person}{Wilko Horn},
+  \bibinfo{person}{Ni Lao}, \bibinfo{person}{Kevin Murphy},
+  \bibinfo{person}{Thomas Strohmann}, \bibinfo{person}{Shaohua Sun}, {and}
+  \bibinfo{person}{Wei Zhang}.} \bibinfo{year}{2014}\natexlab{}.
+\newblock \showarticletitle{Knowledge Vault: A Web-Scale Approach to
+  Probabilistic Knowledge Fusion}. In \bibinfo{booktitle}{\emph{Proceedings of
+  the 20th ACM SIGKDD International Conference on Knowledge Discovery and Data
+  Mining (KDD '14)}}. \bibinfo{publisher}{ACM}, \bibinfo{address}{New York, NY,
+  USA}, \bibinfo{pages}{601--610}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1145/2623330.2623623}
+\showDOI{\tempurl}
+\newblock
+\shownote{record seen through a search extract; to re-check on the publisher's
+  page}.
+
+
+\bibitem[Dong et~al\mbox{.}(2020)]%
+        {dong2020autoknow}
+\bibfield{author}{\bibinfo{person}{Xin~Luna Dong}, \bibinfo{person}{Xiang He},
+  \bibinfo{person}{Andrey Kan}, \bibinfo{person}{Xian Li}, \bibinfo{person}{Yan
+  Liang}, \bibinfo{person}{Jun Ma}, \bibinfo{person}{Yifan~Ethan Xu},
+  \bibinfo{person}{Chenwei Zhang}, \bibinfo{person}{Tong Zhao},
+  \bibinfo{person}{Gabriel Blanco~Saldana}, \bibinfo{person}{Saurabh
+  Deshpande}, \bibinfo{person}{Alexandre Michetti~Manduca},
+  \bibinfo{person}{Jay Ren}, \bibinfo{person}{Surender~Pal Singh},
+  \bibinfo{person}{Fan Xiao}, \bibinfo{person}{Haw-Shiuan Chang},
+  \bibinfo{person}{Giannis Karamanolakis}, \bibinfo{person}{Yuning Mao},
+  \bibinfo{person}{Yaqing Wang}, \bibinfo{person}{Christos Faloutsos},
+  \bibinfo{person}{Andrew McCallum}, {and} \bibinfo{person}{Jiawei Han}.}
+  \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{{AutoKnow}: Self-Driving Knowledge Collection for
+  Products of Thousands of Types}. In \bibinfo{booktitle}{\emph{Proceedings of
+  the 26th ACM SIGKDD International Conference on Knowledge Discovery \& Data
+  Mining (KDD '20)}}. \bibinfo{publisher}{ACM}, \bibinfo{pages}{2724--2734}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1145/3394486.3403323}
+\showDOI{\tempurl}
+\newblock
+\shownote{record seen through a search extract; to re-check on the publisher's
+  page}.
+
+
+\bibitem[Ferguson et~al\mbox{.}(2011)]%
+        {ferguson2011}
+\bibfield{author}{\bibinfo{person}{Mark~E. Ferguson}, \bibinfo{person}{Moritz
+  Fleischmann}, {and} \bibinfo{person}{Gilvan~C. Souza}.}
+  \bibinfo{year}{2011}\natexlab{}.
+\newblock \showarticletitle{A Profit-Maximizing Approach to Disposition
+  Decisions for Product Returns}.
+\newblock \bibinfo{journal}{\emph{Decision Sciences}} \bibinfo{volume}{42},
+  \bibinfo{number}{3} (\bibinfo{year}{2011}), \bibinfo{pages}{773--798}.
+\newblock
+
+
+\bibitem[Greshake et~al\mbox{.}(2023)]%
+        {greshake2023not}
+\bibfield{author}{\bibinfo{person}{Kai Greshake}, \bibinfo{person}{Sahar
+  Abdelnabi}, \bibinfo{person}{Shailesh Mishra}, \bibinfo{person}{Christoph
+  Endres}, \bibinfo{person}{Thorsten Holz}, {and} \bibinfo{person}{Mario
+  Fritz}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Not What You've Signed Up For: Compromising
+  Real-World {LLM}-Integrated Applications with Indirect Prompt Injection}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the 16th ACM Workshop on Artificial
+  Intelligence and Security}}. \bibinfo{pages}{79--90}.
+\newblock
+\newblock
+\shownote{cited from memory; details to verify}.
+
+
+\bibitem[Guide and Van~Wassenhove(2009)]%
+        {guide2009}
+\bibfield{author}{\bibinfo{person}{V.~Daniel~R. Guide, Jr.} {and}
+  \bibinfo{person}{Luk~N. Van~Wassenhove}.} \bibinfo{year}{2009}\natexlab{}.
+\newblock \showarticletitle{{OR} Forum---The Evolution of Closed-Loop Supply
+  Chain Research}.
+\newblock \bibinfo{journal}{\emph{Operations Research}} \bibinfo{volume}{57},
+  \bibinfo{number}{1} (\bibinfo{year}{2009}), \bibinfo{pages}{10--18}.
+\newblock
+
+
+\bibitem[Hennigen et~al\mbox{.}(2023)]%
+        {hennigen2023towards}
+\bibfield{author}{\bibinfo{person}{Lucas~Torroba Hennigen},
+  \bibinfo{person}{Shannon Shen}, \bibinfo{person}{Aniruddha Nrusimha},
+  \bibinfo{person}{Bernhard Gapp}, \bibinfo{person}{David Sontag}, {and}
+  \bibinfo{person}{Yoon Kim}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \bibinfo{title}{Towards Verifiable Text Generation with Symbolic
+  References}.
+\newblock \bibinfo{howpublished}{arXiv:2311.09188}.
+\newblock
+\newblock
+\shownote{cited from memory; identifier and venue to verify}.
+
+
+\bibitem[Hoeffding(1963)]%
+        {hoeffding1963}
+\bibfield{author}{\bibinfo{person}{Wassily Hoeffding}.}
+  \bibinfo{year}{1963}\natexlab{}.
+\newblock \showarticletitle{Probability Inequalities for Sums of Bounded Random
+  Variables}.
+\newblock \bibinfo{journal}{\emph{J. Amer. Statist. Assoc.}}
+  \bibinfo{volume}{58}, \bibinfo{number}{301} (\bibinfo{year}{1963}),
+  \bibinfo{pages}{13--30}.
+\newblock
+\newblock
+\shownote{details to verify}.
+
+
+\bibitem[Howard(1966)]%
+        {howard1966}
+\bibfield{author}{\bibinfo{person}{Ronald~A. Howard}.}
+  \bibinfo{year}{1966}\natexlab{}.
+\newblock \showarticletitle{Information Value Theory}.
+\newblock \bibinfo{journal}{\emph{IEEE Transactions on Systems Science and
+  Cybernetics}} \bibinfo{volume}{2}, \bibinfo{number}{1}
+  (\bibinfo{year}{1966}), \bibinfo{pages}{22--26}.
+\newblock
+\newblock
+\shownote{last page to verify}.
+
+
+\bibitem[Khattab et~al\mbox{.}(2024)]%
+        {khattab2024dspy}
+\bibfield{author}{\bibinfo{person}{Omar Khattab}, \bibinfo{person}{Arnav
+  Singhvi}, \bibinfo{person}{Paridhi Maheshwari}, \bibinfo{person}{Zhiyuan
+  Zhang}, \bibinfo{person}{Keshav Santhanam}, \bibinfo{person}{Sri
+  Vardhamanan}, \bibinfo{person}{Saiful Haq}, \bibinfo{person}{Ashutosh
+  Sharma}, \bibinfo{person}{Thomas~T. Joshi}, \bibinfo{person}{Hanna Moazam},
+  \bibinfo{person}{Heather Miller}, \bibinfo{person}{Matei Zaharia}, {and}
+  \bibinfo{person}{Christopher Potts}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{{DSPy}: Compiling Declarative Language Model Calls
+  into State-of-the-Art Pipelines}. In \bibinfo{booktitle}{\emph{Proceedings of
+  the 12th International Conference on Learning Representations (ICLR 2024)}}.
+\newblock
+\newblock
+\shownote{arXiv:2310.03714 (preprint title ends ``into Self-Improving
+  Pipelines'')}.
+
+
+\bibitem[Kim and Ghahramani(2012)]%
+        {kim2012bayesian}
+\bibfield{author}{\bibinfo{person}{Hyun-Chul Kim} {and} \bibinfo{person}{Zoubin
+  Ghahramani}.} \bibinfo{year}{2012}\natexlab{}.
+\newblock \showarticletitle{{B}ayesian Classifier Combination}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the 15th International Conference on
+  Artificial Intelligence and Statistics}} \emph{(\bibinfo{series}{PMLR},
+  Vol.~\bibinfo{volume}{22})}. \bibinfo{pages}{619--627}.
+\newblock
+\newblock
+\shownote{cited from memory; details to verify}.
+
+
+\bibitem[Krikke et~al\mbox{.}(1998)]%
+        {krikke1998}
+\bibfield{author}{\bibinfo{person}{H.~R. Krikke}, \bibinfo{person}{A. van
+  Harten}, {and} \bibinfo{person}{P.~C. Schuur}.}
+  \bibinfo{year}{1998}\natexlab{}.
+\newblock \showarticletitle{On a Medium Term Product Recovery and Disposal
+  Strategy for Durable Assembly Products}.
+\newblock \bibinfo{journal}{\emph{International Journal of Production
+  Research}} \bibinfo{volume}{36}, \bibinfo{number}{1} (\bibinfo{year}{1998}),
+  \bibinfo{pages}{111--139}.
+\newblock
+\newblock
+\shownote{last page given as 139 or 140 depending on the record}.
+
+
+\bibitem[Li et~al\mbox{.}(2023)]%
+        {li2023large}
+\bibfield{author}{\bibinfo{person}{Beibin Li}, \bibinfo{person}{Konstantina
+  Mellou}, \bibinfo{person}{Bo Zhang}, \bibinfo{person}{Jeevan Pathuri}, {and}
+  \bibinfo{person}{Ishai Menache}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \bibinfo{title}{Large Language Models for Supply Chain Optimization}.
+\newblock \bibinfo{howpublished}{arXiv:2307.03875}.
+\newblock
+\showeprint[arxiv]{2307.03875}~[cs.AI]
+\newblock
+\shownote{record seen through a search extract; to re-check on the publisher's
+  page}.
+
+
+\bibitem[Li et~al\mbox{.}(2015)]%
+        {li2015survey}
+\bibfield{author}{\bibinfo{person}{Yaliang Li}, \bibinfo{person}{Jing Gao},
+  \bibinfo{person}{Chuishi Meng}, \bibinfo{person}{Qi Li}, \bibinfo{person}{Lu
+  Su}, \bibinfo{person}{Bo Zhao}, \bibinfo{person}{Wei Fan}, {and}
+  \bibinfo{person}{Jiawei Han}.} \bibinfo{year}{2015}\natexlab{}.
+\newblock \showarticletitle{A Survey on Truth Discovery}.
+\newblock \bibinfo{journal}{\emph{ACM SIGKDD Explorations Newsletter}}
+  \bibinfo{volume}{17}, \bibinfo{number}{2} (\bibinfo{year}{2015}),
+  \bibinfo{pages}{1--16}.
+\newblock
+\newblock
+\shownote{arXiv:1505.02463}.
+
+
+\bibitem[Madras et~al\mbox{.}(2018)]%
+        {madras2018predict}
+\bibfield{author}{\bibinfo{person}{David Madras}, \bibinfo{person}{Toniann
+  Pitassi}, {and} \bibinfo{person}{Richard Zemel}.}
+  \bibinfo{year}{2018}\natexlab{}.
+\newblock \showarticletitle{Predict Responsibly: Improving Fairness and
+  Accuracy by Learning to Defer}. In \bibinfo{booktitle}{\emph{Advances in
+  Neural Information Processing Systems 31 (NeurIPS 2018)}}.
+  \bibinfo{pages}{6147--6157}.
+\newblock
+\newblock
+\shownote{arXiv:1711.06664}.
+
+
+\bibitem[Meacham et~al\mbox{.}(1999)]%
+        {meacham1999}
+\bibfield{author}{\bibinfo{person}{A. Meacham}, \bibinfo{person}{R. Uzsoy},
+  {and} \bibinfo{person}{U. Venkatadri}.} \bibinfo{year}{1999}\natexlab{}.
+\newblock \showarticletitle{Optimal Disassembly Configurations for Single and
+  Multiple Products}.
+\newblock \bibinfo{journal}{\emph{Journal of Manufacturing Systems}}
+  \bibinfo{volume}{18}, \bibinfo{number}{5} (\bibinfo{year}{1999}),
+  \bibinfo{pages}{311--322}.
+\newblock
+\newblock
+\shownote{volume and pages to verify}.
+
+
+\bibitem[Ong et~al\mbox{.}(2025)]%
+        {ong2025routellm}
+\bibfield{author}{\bibinfo{person}{Isaac Ong}, \bibinfo{person}{Amjad
+  Almahairi}, \bibinfo{person}{Vincent Wu}, \bibinfo{person}{Wei-Lin Chiang},
+  \bibinfo{person}{Tianhao Wu}, \bibinfo{person}{Joseph~E. Gonzalez},
+  \bibinfo{person}{M.~Waleed Kadous}, {and} \bibinfo{person}{Ion Stoica}.}
+  \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{{RouteLLM}: Learning to Route {LLM}s from
+  Preference Data}. In \bibinfo{booktitle}{\emph{Proceedings of the 13th
+  International Conference on Learning Representations (ICLR 2025)}}.
+\newblock
+\newblock
+\shownote{arXiv:2406.18665 (preprint title ends ``with Preference Data'')}.
+
+
+\bibitem[Pryzant et~al\mbox{.}(2023)]%
+        {pryzant2023automatic}
+\bibfield{author}{\bibinfo{person}{Reid Pryzant}, \bibinfo{person}{Dan Iter},
+  \bibinfo{person}{Jerry Li}, \bibinfo{person}{Yin~Tat Lee},
+  \bibinfo{person}{Chenguang Zhu}, {and} \bibinfo{person}{Michael Zeng}.}
+  \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Automatic Prompt Optimization with ``Gradient
+  Descent'' and Beam Search}. In \bibinfo{booktitle}{\emph{Proceedings of the
+  2023 Conference on Empirical Methods in Natural Language Processing}}.
+  \bibinfo{publisher}{Association for Computational Linguistics},
+  \bibinfo{address}{Singapore}, \bibinfo{pages}{7957--7968}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.18653/v1/2023.emnlp-main.494}
+\showDOI{\tempurl}
+\newblock
+\shownote{record seen through a search extract; to re-check on the publisher's
+  page}.
+
+
+\bibitem[Ratner et~al\mbox{.}(2017)]%
+        {ratner2017snorkel}
+\bibfield{author}{\bibinfo{person}{Alexander Ratner},
+  \bibinfo{person}{Stephen~H. Bach}, \bibinfo{person}{Henry Ehrenberg},
+  \bibinfo{person}{Jason Fries}, \bibinfo{person}{Sen Wu}, {and}
+  \bibinfo{person}{Christopher R{\'e}}.} \bibinfo{year}{2017}\natexlab{}.
+\newblock \showarticletitle{Snorkel: Rapid Training Data Creation with Weak
+  Supervision}.
+\newblock \bibinfo{journal}{\emph{Proceedings of the VLDB Endowment}}
+  \bibinfo{volume}{11}, \bibinfo{number}{3} (\bibinfo{year}{2017}),
+  \bibinfo{pages}{269--282}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.14778/3157794.3157797}
+\showDOI{\tempurl}
+\newblock
+\shownote{record seen through a search extract; to re-check on the publisher's
+  page}.
+
+
+\bibitem[Rekatsinas et~al\mbox{.}(2017)]%
+        {rekatsinas2017slimfast}
+\bibfield{author}{\bibinfo{person}{Theodoros Rekatsinas},
+  \bibinfo{person}{Manas Joglekar}, \bibinfo{person}{Hector Garcia-Molina},
+  \bibinfo{person}{Aditya Parameswaran}, {and} \bibinfo{person}{Christopher
+  R{\'e}}.} \bibinfo{year}{2017}\natexlab{}.
+\newblock \showarticletitle{{SLiMFast}: Guaranteed Results for Data Fusion and
+  Source Reliability}. In \bibinfo{booktitle}{\emph{Proceedings of the 2017 ACM
+  International Conference on Management of Data (SIGMOD)}}.
+  \bibinfo{pages}{1399--1414}.
+\newblock
+\newblock
+\shownote{cited from memory; details to verify}.
+
+
+\bibitem[Ryzhov and Powell(2012)]%
+        {ryzhov2012information}
+\bibfield{author}{\bibinfo{person}{Ilya~O. Ryzhov} {and}
+  \bibinfo{person}{Warren~B. Powell}.} \bibinfo{year}{2012}\natexlab{}.
+\newblock \showarticletitle{Information Collection for Linear Programs with
+  Uncertain Objective Coefficients}.
+\newblock \bibinfo{journal}{\emph{SIAM Journal on Optimization}}
+  \bibinfo{volume}{22}, \bibinfo{number}{4} (\bibinfo{year}{2012}),
+  \bibinfo{pages}{1344--1368}.
+\newblock
+\newblock
+\shownote{cited from memory; details to verify}.
+
+
+\bibitem[Saar-Tsechansky et~al\mbox{.}(2009)]%
+        {saartsechansky2009active}
+\bibfield{author}{\bibinfo{person}{Maytal Saar-Tsechansky},
+  \bibinfo{person}{Prem Melville}, {and} \bibinfo{person}{Foster Provost}.}
+  \bibinfo{year}{2009}\natexlab{}.
+\newblock \showarticletitle{Active Feature-Value Acquisition}.
+\newblock \bibinfo{journal}{\emph{Management Science}} \bibinfo{volume}{55},
+  \bibinfo{number}{4} (\bibinfo{year}{2009}), \bibinfo{pages}{664--684}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1287/mnsc.1080.0952}
+\showDOI{\tempurl}
+\newblock
+\shownote{record seen through a search extract; to re-check on the publisher's
+  page}.
+
+
+\bibitem[Sinha and Zoltners(1979)]%
+        {sinha1979multiple}
+\bibfield{author}{\bibinfo{person}{Prabhakant Sinha} {and}
+  \bibinfo{person}{Andris~A. Zoltners}.} \bibinfo{year}{1979}\natexlab{}.
+\newblock \showarticletitle{The Multiple-Choice Knapsack Problem}.
+\newblock \bibinfo{journal}{\emph{Operations Research}} \bibinfo{volume}{27},
+  \bibinfo{number}{3} (\bibinfo{year}{1979}), \bibinfo{pages}{503--515}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1287/opre.27.3.503}
+\showDOI{\tempurl}
+\newblock
+\shownote{record seen through a search extract; to re-check on the publisher's
+  page}.
+
+
+\bibitem[Smith et~al\mbox{.}(2022)]%
+        {smith2022language}
+\bibfield{author}{\bibinfo{person}{Ryan Smith}, \bibinfo{person}{Jason~A.
+  Fries}, \bibinfo{person}{Braden Hancock}, {and} \bibinfo{person}{Stephen~H.
+  Bach}.} \bibinfo{year}{2022}\natexlab{}.
+\newblock \bibinfo{title}{Language Models in the Loop: Incorporating Prompting
+  into Weak Supervision}.
+\newblock \bibinfo{howpublished}{arXiv:2205.02318}.
+\newblock
+\newblock
+\shownote{cited from memory; identifier and any journal version to verify}.
+
+
+\bibitem[Thierry et~al\mbox{.}(1995)]%
+        {thierry1995}
+\bibfield{author}{\bibinfo{person}{Martijn Thierry}, \bibinfo{person}{Marc
+  Salomon}, \bibinfo{person}{Jo van Nunen}, {and} \bibinfo{person}{Luk
+  Van~Wassenhove}.} \bibinfo{year}{1995}\natexlab{}.
+\newblock \showarticletitle{Strategic Issues in Product Recovery Management}.
+\newblock \bibinfo{journal}{\emph{California Management Review}}
+  \bibinfo{volume}{37}, \bibinfo{number}{2} (\bibinfo{year}{1995}),
+  \bibinfo{pages}{114--135}.
+\newblock
+
+
+\bibitem[Wiseman et~al\mbox{.}(2017)]%
+        {wiseman2017challenges}
+\bibfield{author}{\bibinfo{person}{Sam Wiseman}, \bibinfo{person}{Stuart~M.
+  Shieber}, {and} \bibinfo{person}{Alexander~M. Rush}.}
+  \bibinfo{year}{2017}\natexlab{}.
+\newblock \showarticletitle{Challenges in Data-to-Document Generation}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the 2017 Conference on Empirical
+  Methods in Natural Language Processing}}. \bibinfo{pages}{2253--2263}.
+\newblock
+\newblock
+\shownote{cited from memory; details to verify}.
+
+
+\bibitem[Wu et~al\mbox{.}(2018)]%
+        {wu2018fonduer}
+\bibfield{author}{\bibinfo{person}{Sen Wu}, \bibinfo{person}{Luke Hsiao},
+  \bibinfo{person}{Xiao Cheng}, \bibinfo{person}{Braden Hancock},
+  \bibinfo{person}{Theodoros Rekatsinas}, \bibinfo{person}{Philip Levis}, {and}
+  \bibinfo{person}{Christopher R{\'e}}.} \bibinfo{year}{2018}\natexlab{}.
+\newblock \showarticletitle{Fonduer: Knowledge Base Construction from Richly
+  Formatted Data}. In \bibinfo{booktitle}{\emph{Proceedings of the 2018
+  International Conference on Management of Data (SIGMOD)}}.
+  \bibinfo{pages}{1301--1316}.
+\newblock
+\newblock
+\shownote{cited from memory; details to verify}.
+
+
+\bibitem[Yao et~al\mbox{.}(2023)]%
+        {yao2023react}
+\bibfield{author}{\bibinfo{person}{Shunyu Yao}, \bibinfo{person}{Jeffrey Zhao},
+  \bibinfo{person}{Dian Yu}, \bibinfo{person}{Nan Du}, \bibinfo{person}{Izhak
+  Shafran}, \bibinfo{person}{Karthik Narasimhan}, {and} \bibinfo{person}{Yuan
+  Cao}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{{ReAct}: Synergizing Reasoning and Acting in
+  Language Models}. In \bibinfo{booktitle}{\emph{Proceedings of the 11th
+  International Conference on Learning Representations (ICLR 2023)}}.
+\newblock
+\newblock
+\shownote{arXiv:2210.03629}.
+
+
+\bibitem[Zhao et~al\mbox{.}(2012)]%
+        {zhao2012bayesian}
+\bibfield{author}{\bibinfo{person}{Bo Zhao}, \bibinfo{person}{Benjamin I.~P.
+  Rubinstein}, \bibinfo{person}{Jim Gemmell}, {and} \bibinfo{person}{Jiawei
+  Han}.} \bibinfo{year}{2012}\natexlab{}.
+\newblock \showarticletitle{A {B}ayesian Approach to Discovering Truth from
+  Conflicting Sources for Data Integration}.
+\newblock \bibinfo{journal}{\emph{Proceedings of the VLDB Endowment}}
+  \bibinfo{volume}{5}, \bibinfo{number}{6} (\bibinfo{year}{2012}),
+  \bibinfo{pages}{550--561}.
+\newblock
+\newblock
+\shownote{cited from memory; details to verify}.
+
+
+\bibitem[Zhao et~al\mbox{.}(2020)]%
+        {zhao2020reducing}
+\bibfield{author}{\bibinfo{person}{Zheng Zhao}, \bibinfo{person}{Shay~B.
+  Cohen}, {and} \bibinfo{person}{Bonnie Webber}.}
+  \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{Reducing Quantity Hallucination in Abstractive
+  Summarization}. In \bibinfo{booktitle}{\emph{Findings of the Association for
+  Computational Linguistics: EMNLP 2020}}. \bibinfo{pages}{2237--2249}.
+\newblock
+\newblock
+\shownote{cited from memory; details to verify}.
+
+
+\bibitem[Zollo et~al\mbox{.}(2024)]%
+        {zollo2024prompt}
+\bibfield{author}{\bibinfo{person}{Thomas~P. Zollo}, \bibinfo{person}{Todd
+  Morrill}, \bibinfo{person}{Zhun Deng}, \bibinfo{person}{Jake~C. Snell},
+  \bibinfo{person}{Toniann Pitassi}, {and} \bibinfo{person}{Richard Zemel}.}
+  \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{Prompt Risk Control: A Rigorous Framework for
+  Responsible Deployment of Large Language Models}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the 12th International Conference on
+  Learning Representations}}.
+\newblock
+\newblock
+\shownote{cited from memory; details to verify}.
+
+
+\end{thebibliography}

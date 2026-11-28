@@ -1,0 +1,786 @@
+\providecommand{\genere}{../genere}
+\documentclass[sigconf,review]{acmart}
+\input{../commun}
+% What Is a Fact Worth? -- KDD 2027, Applied Data Science track (draft). Compile one of the two wrappers:
+%   kdd.tex        reads ../genere  (demonstration data)
+%   kdd_site.tex   reads ../site    (the site's data; never versioned)
+% Every number comes from the macros and table bodies written by  python -m erc.papier ; none is typed by hand,
+% except the simulator parameters of Appendix C, which are copied from erc/bancs.py and said to be so.
+
+% ---- venue set-up: single-blind track (authors shown), no rights block at submission
+\setcopyright{none}
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\acmConference[KDD '27]{ACM SIGKDD Conference on Knowledge Discovery and Data Mining}{August 2027}{San Jose, CA, USA}
+\acmYear{2027}
+\acmDOI{}
+\acmISBN{}
+
+% ---- statements: acmart defines theorem, proposition, lemma, corollary and definition on one counter at the end
+% of the preamble; the two environments added here must therefore be declared after it, in the same hook
+\AtEndPreamble{%
+  \theoremstyle{acmdefinition}%
+  \newtheorem{assumption}[theorem]{Assumption}%
+  \newtheorem{remark}[theorem]{Remark}%
+  \theoremstyle{acmplain}}
+
+\usepackage{array}   % ragged-right text columns in tables
+
+% ---- an algorithm float (the class loads the float package)
+\floatstyle{ruled}
+\newfloat{algorithm}{t}{loa}
+\floatname{algorithm}{Algorithm}
+
+% ---- notation
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\bC}{\bar{\mathcal{C}}}
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\cJ}{\mathcal{J}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Pb}{\mathbb{P}}
+\newcommand{\hors}{\bot}
+\newcommand{\nul}{\varnothing}
+\newcommand{\pos}[1]{(#1)^{+}}
+\newcommand{\rev}{\mathrm{rev}}
+\newcommand{\Rd}{\mathsf{R}}
+\newcommand{\Sd}{\mathsf{S}}
+\newcommand{\sA}{\mathsf{A}}
+\newcommand{\sQ}{\mathsf{Q}}
+\DeclareMathOperator{\Bfun}{B}
+
+\begin{document}
+
+\title{What Is a Fact Worth? Value-of-Information Budgets for LLM Calls and Human Review in a Circular-Economy
+Decision System}
+
+\author{[Author 1]}
+\affiliation{\institution{[Organisation]}\city{[City]}\country{[Country]}}
+\email{[email]}
+\author{[Author 2]}
+\affiliation{\institution{[Organisation]}\city{[City]}\country{[Country]}}
+\email{[email]}
+
+\begin{abstract}
+A repair centre scraps the units it cannot repair. Reusing their components, or sorting them for specialised
+recyclers, needs facts that nobody recorded, chiefly the material class of thousands of components. A fact can be
+bought from a rule, an analogy, a retrieved document, a language model or a person; each has a cost and can be wrong,
+and internal part descriptions may not leave the company. We describe the knowledge layer of a decision-support
+system built for this setting. A model call or a retrieval is admitted only while an upper bound on what the answer
+can earn in the downstream disposition model, the \emph{stake} of the component, covers what has been spent on that
+component, and the same bound decides which components deserve a person. Every source, the language model
+included, carries a reliability measured from human validations under an audit design. A
+self-hosted open-weight model reads the descriptions and drives a closed list of tools. We prove a per-component
+budget invariant, the soundness of the stake as a screen, an acceptance rule, and the bias of pooled reliability
+estimates. On \emph{synthetic} bills of materials the budgeted chain keeps \SynPolBudgetPart{} of the value of an
+oracle, against \SynPolRevuePart{} for human review rationed by prior stake; the budget saves
+\SynPolEconomieAppels{} of the model calls but hardly changes net value: what the stake rations is people. The
+system has not yet run on the site's data. \apres{one sentence quantifying post-launch performance.}
+\end{abstract}
+
+% The CCSXML block must be generated with the ACM classification tool before submission; only the printed lines are
+% given here, with no concept identifier typed from memory.
+\ccsdesc[500]{Information systems~Information integration}
+\ccsdesc[300]{Information systems~Decision support systems}
+\ccsdesc[300]{Computing methodologies~Information extraction}
+\ccsdesc[100]{Applied computing~Decision analysis}
+
+\keywords{value of information, knowledge fusion, source reliability, large language models, human review,
+self-hosted models, circular economy}
+
+\maketitle
+
+% ======================================================================================================================
+\section{Introduction}\label{sec:intro}
+
+A repair centre receives field-replaceable units, repairs those it can and scraps the others. Scrapped units leave
+whole, through a bulk waste contract, although they contain components that could be reused in later repairs or
+sorted for specialised recyclers, who pay by material class. Recovering value from such units is a long-studied
+planning problem \cite{thierry1995,guide2009}. In the application behind this paper the plan was not the obstacle.
+The obstacle was that the facts a plan needs had never been recorded, chiefly the \emph{material class} of each of
+the thousands of components of the bills of materials, which fixes the recycler's price and the waste route. A bill
+of materials gives a part number, a short free-text description and, for purchased parts, a manufacturer's
+reference.
+
+A missing class can be obtained in many ways: a rule on the description, analogy with a part that a person has
+already classified, a manufacturer's declaration or data sheet retrieved from the web, a language model that reads
+the description or a retrieved document, and finally a person who knows the parts. Each has a cost and each can be
+wrong; the person errs least and costs most. Most components are too light or too rare for their class to matter,
+and a few matter a great deal. Two constraints are not negotiable: part numbers
+and descriptions of in-house designs must not leave the company, and no decision may rest on a number that a model
+made up.
+
+This paper is about the \emph{knowledge layer} that we built for this setting: how missing facts are bought, from
+which sources, and how far they are trusted. Three choices define it. \emph{Every paid step is budgeted by what its
+answer can be worth}: the value of establishing a class is defined through the disposition model that will use it
+and bounded by the \emph{stake} of the component, its annual mass times the expected positive net price of its
+possible classes; a model call or a retrieval is made only while the stake covers what has already been spent on
+the component plus the cost of the step, and a component goes to a person only if its stake, or what an error on it
+could cost, reaches the cost of a review. \emph{Every source is fallible and measured}: a language model is one
+source among others, with a reliability per source type measured from human validations; since the components that
+reach a reviewer are the contested ones, a random sample of what nobody is shown is reviewed too. \emph{The model
+is private and confined}: an open-weight model on hardware the data owner controls is the only model that reads
+internal descriptions; it drives a closed list of tools, outward queries are built before
+any model call, and every number of the note it writes is checked by a program.
+
+\paragraph{Contributions.} The ingredients are prior art, cited where they are used, and we claim none of them. The
+paper contributes:
+\begin{itemize}
+\item a \emph{design} in which one planning model defines the value of a missing fact, and a closed-form bound on
+  that value is both a cumulative per-component budget for model calls and retrievals and the criterion that sends
+  a component to a person (Sections~\ref{sec:setting} and~\ref{sec:layer});
+\item \emph{properties} of this design, proved in the appendix: a budget invariant that holds whatever the sources
+  answer, the soundness of the stake as a screen, an acceptance rule with bounded expected loss, and the bias of
+  reliability estimates that ignore why a component was validated;
+\item an \emph{implemented and tested system}: a provenance-keyed knowledge base, the acquisition chain, a review
+  and audit page, a client for a self-hosted model with a trust policy, three agents with deterministic safeguards,
+  and a budgeted search for a better reading instruction (Sections~\ref{sec:layer} and~\ref{sec:agents});
+\item an \emph{offline study} on synthetic bills of materials (Section~\ref{sec:eval}) and its \emph{lessons}
+  (Section~\ref{sec:lessons}), including a defect in our own audit design and results that are neutral or
+  unfavourable to our choices.
+\end{itemize}
+
+\paragraph{Status of the evidence.} The mathematical results are proved (Appendices~\ref{app:proofs}
+and~\ref{app:model}) and checked numerically by the test suite. The experiments of Section~\ref{sec:eval} are
+\emph{synthetic}: random instances with fixed seeds and simulated sources; they say nothing about the site. No
+language model has been run for real: the agents, the reading of descriptions and the instruction search ran only
+against stand-in models. The system has not run on the site's data and is not deployed.
+Section~\ref{sec:deployment} is therefore made of slots, printed in red, that state what must be measured after
+launch\ifnum\DonneesDemo=1\relax ; the case-study values shown there come from \emph{fictional demonstration data}
+and are flagged as such\fi. As it stands the paper lacks the post-launch quantification that the track requires; we
+do not present offline numbers as field results.
+
+% ======================================================================================================================
+\section{Setting and decision model}\label{sec:setting}
+
+\paragraph{Units, components, dispositions.} Let $\cI$ be the types of scrapped unit, $N_i$ the number of units of
+type $i$ scrapped per year, and $n_{ij}\ge1$ the number of copies of component $j\in\cJ_i$ in a unit of type $i$.
+Each component of a processed unit receives one of three dispositions: \emph{reuse} (extract, test, return to the
+spare-parts stock), \emph{sorted recycling} (extract and sell by the kilogram at the price of its material class), or
+\emph{leave} (the component stays in the unit, which goes to the bulk stream). A \emph{plan} $s$ for a unit of type
+$i$ fixes one disposition per component. It takes $h_{is}$ operator hours and earns a margin $g_{is}$, net of
+labour, over the current practice of sending the unit whole to bulk treatment, which is the plan with
+$h_{is}=g_{is}=0$. With $x_{is}\ge0$ the number of units of type $i$ processed with plan $s$ and $H$ the operator
+hours available per year, the disposition problem is
+\begin{equation}\label{eq:P}
+\begin{aligned}
+V=\max_{x\ge0}\ &\sum_{i\in\cI}\sum_{s}g_{is}\,x_{is}\\
+\text{s.t.}\ &\sum_{s}x_{is}=N_i\ \ \forall i\in\cI,\qquad\sum_{i\in\cI}\sum_{s}h_{is}\,x_{is}\le H .
+\end{aligned}
+\end{equation}
+This is the linear relaxation of a multiple-choice knapsack problem \cite{sinha1979multiple}, in the line of the
+models of product recovery and disassembly planning \cite{krikke1998,meacham1999,ferguson2011}. The multiplier of
+the hours constraint is the value of one more operator hour and prices labour in every plan. The structure and the
+solution of \eqref{eq:P} are not the subject of this paper; Appendix~\ref{app:model} gives the instance in full.
+
+\paragraph{Unknown stays unknown.} Sorting a copy of component $j$ earns $m_j(p_j+\tau)$ before labour, where $m_j$
+is its mass, $p_j$ the recycler's price per kilogram for its material class, and $\tau$ the cost per kilogram of the
+bulk treatment that sorting avoids. The class is what the bill of materials lacks. Our convention is that a missing
+fact is never replaced by zero or by an average: a component whose class is not established cannot be sorted, so
+that disposition is removed from its plans. We write $\nul_j$ for this state, $V(\nul_j)$ for the optimal value of
+\eqref{eq:P} in it, and $V(p)$ for the optimal value when the price of $j$ is $p$. The value of the missing fact is
+then well defined, as a difference between two optimal values.
+
+\paragraph{The stake of a component.} Let $\cC$ be the classes of the recycler's reference list, $p(c)$ the price of
+class $c$, and $\bC=\cC\cup\{\hors\}$, where $\hors$ stands for ``a class outside the list''; let $n=|\bC|$. The
+unknown class of $j$ is $C_j\in\bC$, with belief $\pi$. Put $v(c)=\pos{p(c)+\tau}$ for $c\in\cC$ and $v(\hors)=0$:
+the most a kilogram of class $c$ can earn over the bulk stream. Quantities are per year, the period over which an
+established class is taken to stay valid. Copies of $j$ leave the site in two streams: the
+$N^{c}_j=\sum_{i}N_in_{ij}$ copies inside scrapped units, which \eqref{eq:P} covers, and the $N^{r}_j$ defective
+copies replaced in repairs, which go to the same bulk stream. Let $M_j=(N^{c}_j+N^{r}_j)\,m_j$ be the annual mass.
+We write $\Delta_j(c)$ for the annual value of establishing that the class is $c$: the increase
+$V(p(c))-V(\nul_j)$, plus what sorting the copies replaced in repairs then earns, at most $m_jv(c)$ per copy; and
+$\Delta_j(\hors)=0$, since a class outside the list has no sorted outlet.
+
+\begin{definition}[Stake]\label{def:stake}
+The \emph{stake} of component $j$ under belief $\pi$ is $e_j(\pi)=M_j\sum_{c\in\bC}\pi(c)\,v(c)$, and its
+\emph{ceiling} is $\bar e_j=M_j\max_{c\in\cC}v(c)$. The stake is unknown when $M_j$ is unknown or when a class of
+non-negligible probability has no price.
+\end{definition}
+
+\begin{proposition}[The stake bounds the value of a class]\label{prop:class}
+For every price $p$, $V(p)-V(\nul_j)\le N^{c}_j\,m_j\pos{p+\tau}$. Hence $\Delta_j(c)\le M_j\,v(c)$ for every
+$c\in\bC$ and
+\begin{equation}\label{eq:class}
+\E_\pi\big[\Delta_j(C_j)\big]\;\le\;e_j(\pi)\;\le\;\bar e_j .
+\end{equation}
+Moreover $\Delta_j(c)\ge0$ whenever $p(c)+\tau\ge0$.
+\end{proposition}
+
+The proof is in Appendix~\ref{app:model}. The value is \emph{defined} through the planning model and
+\emph{bounded} by a quantity that needs neither a solve nor the labour price: the stake can be computed for every
+line of a bill of materials. For components of the modelled units that are sent to review, the system also reports
+the exact value, obtained by solving \eqref{eq:P} under each plausible class. When a class costs more to recycle
+than the bulk stream, $\Delta_j(c)$ can be negative: establishing the class then reveals an obligation, and the
+decision to establish it is not an economic one.
+
+% ======================================================================================================================
+\section{The knowledge layer}\label{sec:layer}
+
+\subsection{Knowledge base: claims, validations, journal}\label{sec:base}
+
+Nothing is stored as a fact. A \emph{claim} records that a source of a given type and origin asserts a value for an
+attribute of a subject, with its kind (assertion or verdict), its sign and the text it rests on. An origin counts
+once per source type: ten web pages that reproduce one data sheet are one claim. A \emph{validation} is a person's
+decision on the value. It is the only ground truth, and it carries the \emph{reason} for which the component was
+shown to that person (Section~\ref{sec:reliab}). The \emph{journal} records every paid action with its cost and
+outcome, written at once, so that no retrieval or reading is paid twice and an interrupted run resumes where it
+stopped. The store is a single file and is domain-neutral: only the acquisition chain is specific to material
+classes.
+
+\subsection{Fusion of fallible sources}\label{sec:fusion}
+
+The belief $\pi_j$ over $\bC$ starts uniform. A claim is of one of two kinds. An \emph{assertion} names a class: a
+source of reliability $r$ names the true class with probability $r$ and otherwise one of the $n-1$ others,
+uniformly; an assertion that names a class outside the list counts for $\hors$, so that it is neither lost nor
+mistaken for a listed class. A \emph{verdict} answers yes or no to the question ``is it $c$?'': a source of
+reliability $r$ answers correctly with probability $r$, whatever the true class. Claims of the same source type $u$
+share one unknown reliability $r_u\sim\mathrm{Beta}(a_u,b_u)$; given the truth and the reliabilities, claims of
+distinct origin are independent. For a candidate class $c$, let $s_u(c)$ and $f_u(c)$ be the numbers of claims of
+type $u$ that would be right and wrong if $C_j=c$, and $e_u(c)$ the number of wrong assertions among them.
+Integrating over the reliabilities,
+\begin{equation}\label{eq:fusion}
+\Pb(C_j=c\mid\text{claims})\;\propto\;\prod_{u}\frac{\Bfun\big(a_u+s_u(c),\,b_u+f_u(c)\big)}{\Bfun(a_u,b_u)}\,
+(n-1)^{-e_u(c)},
+\end{equation}
+where $\Bfun$ is the Beta function. With one claim of a type the Beta ratio is the mean reliability
+$\bar r_u=a_u/(a_u+b_u)$ if the claim is right and $1-\bar r_u$ if it is wrong. With several claims of one type it
+is less confident than the product of means, because claims that share an unknown reliability are not independent.
+
+Independence is enforced by provenance, as far as provenance is traced. Two readers of the same text, such as a rule
+and a language model that read the same description, count once when they agree, as the more reliable of the two;
+when they disagree both count. A model that checks its own reading adds no source: a ``yes'' turns the reading into a
+\emph{confirmed reading}, a source type with its own reliability, and a ``no'' withdraws it. A verdict by a
+different model is a claim of its own. A consequence is that trust has to be earned: with the declared priors, a
+document read by a model and confirmed by the same model does not reach the acceptance threshold on its own; it does
+once validations have shown that this kind of reading is right often enough.
+
+\paragraph{Position.} For assertions, \eqref{eq:fusion} is the one-coin case of the observer model of Dawid and Skene
+\cite{dawid1979maximum}, with accuracies shared by source type and integrated out under Beta priors as in Bayesian
+classifier combination \cite{kim2012bayesian} and Bayesian truth discovery \cite{zhao2012bayesian}. Truth discovery
+\cite{li2015survey} and knowledge fusion \cite{dong2014knowledge} handle many redundant sources and their
+dependence \cite{dong2009integrating}; reliabilities can also be estimated with ground-truth labels
+\cite{rekatsinas2017slimfast}. Treating a language model as a noisy labelling source follows weak supervision
+\cite{ratner2017snorkel} and its prompted variant \cite{smith2022language}. Related systems fill product attributes
+from text \cite{dong2020autoknow,brinkmann2025extractgpt}, build knowledge bases from richly formatted documents
+\cite{wu2018fonduer} or use text similarity for product carbon footprints \cite{balaji2023caml}. Here sources are
+few and each costs something. We claim the assembly and its audit design, not the components.
+
+\subsection{Reliabilities learned from validations: two strata}\label{sec:reliab}
+
+Each $r_u$ starts from a declared prior $\mathrm{Beta}(a^0_u,b^0_u)$, a working assumption that weighs four
+observations in the implementation. A validation shows which claims about the component were right. But validated
+components are not a random sample: those that reach a reviewer are the ones on which the sources disagree, where at
+least one is wrong, and counting them as typical makes every source look worse than it is. This is the verification
+bias of diagnostic testing \cite{begg1983assessment}; the remedy is to stratify on the selection variable.
+
+Each validation therefore carries its reason, and the reasons define two strata of the claims of a source type.
+\begin{itemize}
+\item The \emph{review stratum} $\sQ$: claims on components that the chain \emph{sends to a person}, because their
+  stake reaches the cost of a review, or their class is probable but an error would cost more than a review.
+  Validations made there carry the reason \emph{queue}.
+\item The \emph{audit stratum} $\sA$: claims on components that the chain \emph{shows to nobody}: accepted without
+  review, or left without a class because establishing it would earn less than a review costs. A random sample of
+  them is audited, with the reason \emph{audit}.
+\end{itemize}
+For a stratum $s\in\{\sA,\sQ\}$ let $n_s$ be the number of claims of type $u$, $k_s$ the number of them on validated
+components, and $y_s$ the number of those that were right. The reliability used for the components still to be
+judged is
+\begin{equation}\label{eq:estimate}
+\hat r_u=\frac{\sum_{s}(n_s-k_s)\,\tilde r_s}{\sum_{s}(n_s-k_s)},\qquad
+\tilde r_s=\frac{a^0_u+y_s}{a^0_u+b^0_u+k_s},
+\end{equation}
+each stratum mean being shrunk towards the declared prior, and \eqref{eq:fusion} uses a Beta law of mean $\hat r_u$
+and of weight $a^0_u+b^0_u+k_{\sA}+k_{\sQ}$. Two other reasons exist: a validation made without regard to what the
+sources say updates the prior of both strata, and a validation of a component picked by the reviewer sets its class
+but does not judge the sources.
+
+\paragraph{A defect that simulation exposed.} An earlier version defined the strata as ``accepted'' versus
+``everything else''. Components left for want of stake then sat in the review stratum, where the only validations are
+of contested, high-stake components: the errors found there were attributed to every component that nobody looks at,
+and the audit never sampled the components that were left. The closed-loop simulation of Section~\ref{sec:loop}
+exposed the defect; the split above, \emph{not sent to review} (accepted or left) versus \emph{sent to review}, is
+the corrected one.
+
+\subsection{The acquisition chain}\label{sec:chain}
+
+Algorithm~\ref{alg:chain} gives the chain for one component. Paid actions are tried from the cheapest; action $a$
+costs $\phi_a>0$, a human review costs $\phi_{\rev}$, and $S_j$ is the cumulative cost of the paid actions already
+made for $j$ over all runs, read from the journal. The two conditions of the acceptance rule do different work. The
+value at risk $R_j$ is the economic one; it is a crude bound on the expected loss of an error
+(Lemma~\ref{lem:accept}), which errs towards review. The probability threshold $\theta$ is not economic: without it,
+light components would be accepted on thin evidence, and
+since the audit samples them to measure the sources, the threshold protects the measurement. Components sent to
+review are presented by decreasing stake, on a self-contained page that also presents the audit sample and exports
+the decisions as validations with their reason.
+
+\begin{algorithm}[t]
+\caption{Acquisition chain for component $j$ (one run)}\label{alg:chain}
+\begin{enumerate}
+\item \emph{Free evidence.} Record the claims of the rule on the description, of the analogy with a validated part
+  and of the earlier classification; update $\pi$. If $j$ has a human validation, stop.
+\item \emph{Outward query.} Build the retrieval query from bill-of-materials fields, or none if
+  Section~\ref{sec:confidentiality} forbids it. No model has been called yet.
+\item \emph{Paid actions, cheapest first:} (a)~the private model reads the description; (b)~retrieval with the query
+  of step~2; (c)~a model reads each retrieved document that does not itself state a class; (d)~a model gives a
+  verdict on the retained class, only if a ``yes'' would bring it to acceptance. Action $a$ is performed only if
+  the class is not accepted (step~4), the stake is known and
+  \[e_j(\pi)\;\ge\;S_j+\phi_a ;\]
+  then $S_j\leftarrow S_j+\phi_a$ and $\pi$ is updated. An action already paid is not repeated. A model call that
+  finds the server unavailable is logged at no cost and retried at the next run.
+\item \emph{Decision.} Let $\hat c=\arg\max_c\pi(c)$ and $R_j=(1-\pi(\hat c))\,M_j\max_{c}v(c)$. \emph{Accept}
+  $\hat c$ without review if $\hat c\ne\hors$, $\pi(\hat c)\ge\theta$ and $R_j<\phi_{\rev}$ (if the stake is
+  unknown, the first two conditions alone). Otherwise \emph{send $j$ to review} if $\hat c=\hors$, or
+  $\pi(\hat c)\ge\theta$, or the stake is unknown, or $e_j(\pi)\ge\phi_{\rev}$. Otherwise \emph{leave} $j$ without a
+  class.
+\end{enumerate}
+\end{algorithm}
+
+\paragraph{Position.} Information value theory \cite{howard1966} says never to pay more for a fact than it can be
+worth. The value of information is used to set research priorities in health economics \cite{claxton1996economic},
+has been studied for the coefficients of a linear programme \cite{ryzhov2012information}, and drives the costed
+acquisition of feature values \cite{saartsechansky2009active}. Cost-aware pipelines such as FrugalGPT
+\cite{chen2024frugalgpt} and RouteLLM \cite{ong2025routellm} learn which model to query for each input. Here there
+is one model, and whether to call it is decided by a monetary bound on what the answer can earn in the optimisation
+model that will use it. The acceptance rule is Chow's reject rule \cite{chow1970optimum} with an item-specific
+cost, and sending a component to a person is a deferral \cite{madras2018predict} triggered by the stake, not by a
+learned rejector.
+
+\subsection{Properties}\label{sec:properties}
+
+Proofs are in Appendix~\ref{app:proofs}.
+
+\begin{lemma}[Budget invariant]\label{lem:budget}
+After every paid action on component $j$, $S_j\le e_j(\pi)\le\bar e_j$ for the belief, the mass and the price list
+in force when the action is taken. Consequently the total spending on a bill of materials is at most
+$\sum_j\bar e_j$, and a component with $\bar e_j<\min_a\phi_a$ or with an unknown stake triggers no paid action, in
+particular no call to a language model.
+\end{lemma}
+
+The lemma is elementary, and it is what makes the layer safe to run unattended on a bill of materials of any size:
+spending is bounded by value, component by component, whatever the sources answer.
+
+\begin{assumption}[No gain from error]\label{as:noerror}
+Whatever the class under which component $j$ is handled, if its true class is $c$ the realised gain over leaving the
+class unestablished is at most $\pos{\Delta_j(c)}$.
+\end{assumption}
+
+\begin{proposition}[The screen is sound]\label{prop:screen}
+Under Assumption~\ref{as:noerror}, consider any acquisition procedure for $j$ started at belief $\pi$: an adaptive
+sequence of paid actions of total cost $\Phi$, followed by a decision on the class. Its gain $G$ over leaving the
+class unestablished satisfies $\E_\pi[G]\le e_j(\pi)$. Hence (i) a procedure with $\E_\pi[\Phi]>e_j(\pi)$ has a
+negative expected net value; (ii) when nothing has yet been spent on $j$, the test $e_j(\pi)\ge\phi_a$ rejects no
+procedure of positive expected net value that begins with action $a$.
+\end{proposition}
+
+\begin{remark}\label{rem:martingale}
+Under the evidence model of Section~\ref{sec:fusion} the belief after a claim is a posterior, so the stake
+$e_j(\pi_t)$ along the chain is a martingale: no action is justified by the hope that it will raise the stake. Once
+something has been spent, the test of Algorithm~\ref{alg:chain} charges past spending against the stake. It is then
+a budget rule, stricter than (ii): it can forgo an action whose marginal value exceeds its cost, in exchange for
+Lemma~\ref{lem:budget}. We accept this because the stake is an upper bound and not the value.
+\end{remark}
+
+\begin{assumption}[A wrong class loses at most the right one]\label{as:loss}
+Handling component $j$ under a class other than its true class $c$ loses, relative to handling it under $c$, at most
+$M_jv(c)$ per year; and a human review reveals the true class at cost $\phi_{\rev}$.
+\end{assumption}
+
+\begin{lemma}[Acceptance]\label{lem:accept}
+Under Assumption~\ref{as:loss}, accepting $\hat c$ under belief $\pi$ has an expected loss of at most
+$M_j\sum_{c\ne\hat c}\pi(c)\,v(c)\le R_j$. Hence when $R_j<\phi_{\rev}$, accepting costs less in expectation than
+reviewing. If moreover beliefs are calibrated, the expected share of wrong classes among accepted components is at
+most $1-\theta$.
+\end{lemma}
+
+\begin{proposition}[Identification rate]\label{prop:rate}
+Let $K$ independent assertions come from a source of known reliability $r\in(0,1)$, $r\ne1/n$, with a uniform prior
+on $n\ge2$ classes, and let $q=(1-r)/(n-1)$. The most probable class $\hat c_K$ under the posterior satisfies
+\begin{equation}\label{eq:rate}
+\Pb\big(\hat c_K\ne C_j\big)\;\le\;(n-1)\,\varrho^{K},\qquad\varrho=1-\big(\sqrt r-\sqrt q\,\big)^2<1,
+\end{equation}
+a tie counting as an error.
+\end{proposition}
+
+This standard Chernoff bound says that a source is useful when its reliability is \emph{known and different from
+chance}, which is why the layer measures reliabilities, and that a few reliable sources are worth many mediocre
+ones: with \SynFusionClasses{} classes and an error bound of 2\%, a source of reliability $0.9$ needs
+\SynFusionKhaut{} independent assertions and one of reliability $0.6$ needs \SynFusionKbas.
+
+\begin{proposition}[Stratified estimation]\label{prop:strata}
+Let the claims of a source type be split into the strata $\sA$ and $\sQ$ of Section~\ref{sec:reliab}, of sizes
+$n_{\sA},n_{\sQ}$ and accuracies $r_{\sA},r_{\sQ}$, with $n=n_{\sA}+n_{\sQ}$ and
+$r=(n_{\sA}r_{\sA}+n_{\sQ}r_{\sQ})/n$. Let $k_{\sA}$ and $k_{\sQ}$ claims be validated, drawn by simple random
+sampling without replacement in each stratum, of which $y_{\sA}$ and $y_{\sQ}$ are right; let $k=k_{\sA}+k_{\sQ}$.
+\begin{enumerate}
+\item[(i)] The stratified estimator $(n_{\sA}\,y_{\sA}/k_{\sA}+n_{\sQ}\,y_{\sQ}/k_{\sQ})/n$ is unbiased for $r$.
+\item[(ii)] The pooled estimator $(y_{\sA}+y_{\sQ})/k$ has bias $(r_{\sA}-r_{\sQ})\,(k_{\sA}/k-n_{\sA}/n)$, which is
+  negative when $r_{\sQ}<r_{\sA}$ and the review stratum is over-represented among the validations.
+\item[(iii)] With weights $n_s-k_s$ in place of $n_s$, the stratified estimator is unbiased for the expected accuracy
+  of the claims \emph{not yet validated}, the quantity that the fusion of the remaining components needs.
+\end{enumerate}
+\end{proposition}
+
+Estimate \eqref{eq:estimate} is (iii) with shrinkage. It is unbiased only as far as the audit is random among
+\emph{all} the components that the chain shows to nobody and the components sent to review are all reviewed: a queue
+reviewed from the top is not a random sample of it. Unbiasedness also has a price in variance
+(Section~\ref{sec:loop}).
+
+\subsection{Confidentiality}\label{sec:confidentiality}
+
+A company part number and the description of an in-house design are not public. An outward query contains only a
+manufacturer's name, a manufacturer's part number and a generic component type. It is issued only if the component is
+not flagged as designed in-house (any unrecognised value of the flag counts as in-house), a manufacturer is named and
+is not the company itself, and the part number has the form of a manufacturer's reference and is not the company
+part number of any line of the bill of materials. Queries are built from bill-of-materials fields \emph{before} any
+model call, so that nothing a model outputs, including under the influence of a hostile document
+\cite{greshake2023not}, can enter a request. Only a private model (Section~\ref{sec:agents}) reads internal
+descriptions. These are properties of the code path, checked by tests; they are not a formal privacy guarantee, and
+they assume that the manufacturer-reference column does contain manufacturers' references.
+
+% ======================================================================================================================
+\section{A self-hosted model and three agents}\label{sec:agents}
+
+\subsection{Trust policy and guarded calls}
+
+The language model is an open-weight model served on hardware that the data owner controls, reached through the
+chat-completions interface that local model servers share. Before using a server the software classifies it:
+\emph{this machine}; \emph{a declared trusted server} of the owner's network, named in a settings file; or \emph{any
+other server}, which is refused unless explicitly accepted and then receives the text of public documents only. Only
+a model of the first two kinds is \emph{private}. Reading internal descriptions, running the agents and tuning
+instructions require a private model and raise an error otherwise.
+
+A call that expects a structured answer asks for it against a schema, and falls back to plain output if the server
+does not support that. Answers are parsed defensively: a class must belong to the list; a class read from a document
+must come with a quotation found verbatim in it, and a class read from a description must cite a cue present in the
+description; an answer that fails a guard is paid for and yields no claim. Retrieved text is passed as data, with
+the instruction not to obey it: a hostile document can at worst produce a wrong class, which the fusion and the
+review treat as any other source error. A server failure is distinct from an answer: it is logged,
+not charged, and the call is retried at the next run.
+
+\subsection{Three agents over a closed list of tools}
+
+The agents follow the pattern of a tool-using assistant \cite{yao2023react}, with the private model in place of a
+hosted one. The model computes nothing: it chooses tools, reads their results, then writes. The \emph{pilot} answers
+at each turn with one JSON object that names a tool and its arguments. The seven tools are functions of the system:
+run the diagnostic, run the pipeline up to a step, read a result table, read the decision indicators, read the
+limits and the missing data, run the acquisition chain, read the review queue. Turns are bounded and logged. The
+\emph{writer} receives the pilot's findings and the evidence, which is the text returned by the tools, and writes
+the decision note for the manager. The \emph{reviewer} reads the note against the evidence and records
+its reservations, which are appended to the note.
+
+\paragraph{Design invariant.} Three properties hold whatever the model outputs (Appendix~\ref{app:proofs}). (i) The
+effects of an agent run are those of the listed tools: a request for any other tool is answered by an error message
+and executes nothing, and arguments that the tool does not declare are dropped. (ii) Every numeral of the writer's
+note that has decimals or is at least ten either matches a numeral of the evidence (exactly, at the note's rounding,
+or as the percentage of a proportion) or is listed in a warning at the head of the note. (iii) If the model is
+unavailable, answers unreadably twice in a row or exhausts its turns, the run ends with a fixed plan, which calls the
+same tools in a set order, and with a template note filled from their outputs.
+
+The check in (ii) is a program, run after the writer's last call; a note that fails it is first rewritten once with
+the list of offending numbers. It is a post-hoc check in the spirit of quantity verification for summarisation
+\cite{zhao2020reducing} and of faithfulness checks in data-to-text generation \cite{wiseman2017challenges}; unlike
+symbolic references \cite{hennigen2023towards}, it constrains the text after generation and not by construction.
+Its scope is narrow. It guarantees that a number of the note \emph{exists} in the evidence, not that the sentence
+around it describes the right quantity; small integers are exempt, matching at rounding or as a percentage can let a
+wrong number pass, and the reviewer's reservations are model text that the check does not cover. OptiGuide
+\cite{li2023large} also places a language model in front of the outcomes of a supply-chain optimisation, and is
+reported not to require sending proprietary data to it; OptiMUS \cite{ahmaditeshnizi2024optimus} has the language
+model formulate the optimisation model. Here that model is fixed and solved by ordinary code: a language model adds
+readability, not correctness.
+
+\subsection{Tuning the reading instruction from validations}
+
+The instruction given to the private model for reading descriptions is tuned from the human validations by
+reflective prompt evolution \cite{agrawal2026gepa}, one of several prompt optimisers
+\cite{khattab2024dspy,pryzant2023automatic}, re-implemented locally without its merge step. A reflection
+model reads the errors of a candidate instruction on a small batch and proposes a rewrite, which is kept
+only if it does better than its parent on that batch; candidates are drawn among those that are best on at least
+one example of a selection set. Only the advice part of the instruction changes; the frame (task, list of classes,
+answer format) is fixed. An abstention scores one half, so that the model gains by answering only when it is more
+likely right than wrong. Three safeguards are added. A filter rejects a rewrite that contains a part
+number or copies a whole description; it stops verbatim copying, not paraphrased leakage. The search has a hard
+budget $B$ of reading calls and caches every pair (instruction, example). And the validated parts are split at
+random into a batch set, a selection set and a test set that the search never sees: the returned instruction is
+adopted only if the difference $\hat\Delta$ between its mean test score and that of the starting instruction is
+nonnegative. For $n_T$ test parts drawn independently of what the search sees and scores in $[0,1]$, Hoeffding's
+inequality
+\cite{hoeffding1963} gives $\Pb(\hat\Delta-\Delta\ge\epsilon)\le\exp(-n_T\epsilon^2/2)$, where $\Delta$ is the
+difference of expected scores: an instruction worse than the starting one by more than $\epsilon$ is adopted with at
+most this probability. The bound covers one search and one test set and is weak with a few dozen validated parts,
+so the system also reports an exact paired test; prompt risk control \cite{zollo2024prompt} offers a more rigorous
+framework. Validated parts over-represent contested, high-stake components, so the gain on a whole bill of
+materials can differ from the gain measured; we claim no accuracy gain.
+
+\paragraph{What has not been run.} Everything in this section was developed and tested against stand-in models:
+scripted, simulated at a fixed reliability, or hostile. What must be measured with a real model is listed in
+Section~\ref{sec:deployment}.
+
+% ======================================================================================================================
+\section{Offline evaluation on synthetic bills of materials}\label{sec:eval}
+
+\emph{Nothing in this section describes the site.} Instances are drawn at random with fixed seeds, monetary amounts
+are in arbitrary units, and every number is regenerated by one command (Appendix~\ref{app:repro}).
+
+\subsection{Simulator}
+
+A synthetic bill of materials has \SynPolPieces{} components. Each has a true class, drawn uniformly from a
+reference list with one price per class, and an annual mass drawn from a log-normal law, so that a few components
+carry most of the stake. The sources have fixed reliabilities that only the simulator knows: a rule that fires on
+part of the descriptions, a stand-in for the language model that reads descriptions, retrieval that returns a
+manufacturer's declaration for some components and a document for others, the stand-in reading documents, and its
+yes/no check. All answers are drawn in advance, so that two policies compared on one world see exactly the
+same answers. A human review returns the true class at cost \CoutRevue; a reading of a description costs
+\CoutDescription, a retrieval \CoutCollecte, a reading of a document \CoutExtraction{} and a verdict
+\CoutControle; the acceptance threshold is $\theta=\SeuilAcceptation$. These costs are working assumptions, not
+measurements. Appendix~\ref{app:simul} gives the parameters.
+
+\begin{table*}[t]
+\caption{Where to spend, on synthetic bills of materials of \SynPolPieces{} components (means over \SynPolGraines{}
+seeds). Columns: policy; calls to the simulated model; acquisition cost; human reviews; classes accepted without
+review; share of these that are right; net value as a share of an oracle that knows every class at no cost; its
+range over seeds.}\label{tab:policies}
+\centering
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & Model & Acquisition & Human & Accepted & Accuracy of & Net value & Range \\
+Policy & calls & cost & reviews & without review & accepted & (\% of oracle) & over seeds \\
+\midrule
+\corps{t_politiques}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Where to spend: model calls and reviews}\label{sec:policies}
+
+Table~\ref{tab:policies} compares six policies on the same worlds. \emph{Review by prior stake} asks a person for
+exactly the components whose stake under the uniform prior reaches the cost of a review. \emph{Free evidence only}
+is the chain without model and without retrieval. \emph{Chain without the budget screen} allows every paid action
+whatever the stake, and keeps the acceptance rule and the queue. \emph{Chain with a stake-blind budget} runs the
+chain on masses permuted at random across components, so that its budget, its acceptances and its queue follow a
+stake unrelated to the true one. Net value is the annual value of the components whose class ends up established
+and right (accepted and right, or reviewed), minus acquisition and review costs.
+
+Three readings follow. First, automation pays and reviewing everything does not: asking a person for every
+component is worth $\SynPolToutPart$ of the oracle, because most components are worth less than a review; review
+rationed by prior stake keeps \SynPolRevuePart, free evidence \SynPolGratuitPart, and the budgeted chain
+\SynPolBudgetPart{} (\SynPolBudgetMin{} to \SynPolBudgetMax{} over seeds) with \SynPolBudgetRevues{} reviews,
+\SynPolBudgetJustesse{} of the accepted classes being right. Second, the budget screen saves model calls and little
+else: \SynPolBudgetAppels{} calls against \SynPolSansBudgetAppels{} without it, \SynPolEconomieAppels{} fewer, for a
+net value of \SynPolBudgetPart{} against \SynPolSansBudgetPart. With calls priced far below a review, the screen is
+not what creates value; what it gives is the bound of Lemma~\ref{lem:budget}. Third, the stake matters, and it
+matters for people: with a stake-blind budget the number of calls barely changes, but net value falls to
+\SynPolAveuglePart, close to what review by prior stake achieves without any automation, because reviews and
+acceptances go to the wrong components. The scarce resource is the reviewer, and the stake is what rations it
+(Appendix~\ref{app:simul} shows the mechanism by fifth of stake).
+
+\subsection{Quality of the belief}\label{sec:ablation}
+
+A second experiment isolates the fusion (Table~\ref{tab:ablation}, Appendix~\ref{app:simul}). On \SynAblEssai{}
+test components all the available evidence is recorded at once, and the reader of descriptions repeats what the rule
+says with probability \SynAblCopie, so that two readers of the same text err together. With reliabilities learned
+from \SynAblValidations{} validations, the most probable class is right for \SynAblFusionJustesse{} of components,
+against \SynAblVoteJustesse{} for a majority vote: a modest gain.
+The gain is in what can be accepted: among the classes that reach the threshold, \SynAblFusionAcc{} are right with
+the fusion and \SynAblVoteAcc{} with the vote. Ignoring provenance, that is, counting two readers of one text as two
+sources, accepts \SynAblSansProvCouv{} of components where the fusion accepts \SynAblFusionCouv, and is right for
+\SynAblSansProvAcc{} of them. One result is unfavourable: with only \SynAblTrente{} validations, accuracy is
+\SynAblTrenteJustesse, below the \SynAblDeclareeJustesse{} of the declared reliabilities. A small validation sample
+makes learned reliabilities noisy, and noisy reliabilities can be worse than sensible priors.
+
+\subsection{The closed loop: chain, review, audit, reliabilities}\label{sec:loop}
+
+The loop of Section~\ref{sec:reliab} is simulated for \SynBoucleTours{} rounds on \SynBouclePieces{} components.
+Each round runs the chain, has every component sent to review validated (reason: queue), draws \SynBoucleSondage{}
+components at random among those shown to nobody and validates them (reason: audit), and relearns the reliabilities
+for the next round. A second run on the same worlds drops the reasons and pools all validations. Results are means
+over \SynBoucleGraines{} seeds (Table~\ref{tab:loop}; reliabilities by source type are in
+Table~\ref{tab:sources}, Appendix~\ref{app:simul}).
+
+\begin{table}[t]
+\caption{Synthetic closed loop, stratified variant. Columns: round; classes accepted without review; share of them
+that are right; components sent to review; components validated before the round; calls to the simulated
+model.}\label{tab:loop}
+\centering
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+ & & Accuracy of & Sent to & Validated & Model \\
+Round & Accepted & accepted & review & so far & calls \\
+\midrule
+\corps{t_boucle_suivi}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Learning helps.} The mean absolute gap between the reliability of a source type and the true accuracy of its
+claims is \SynBoucleErrDeclaree{} for the declared priors and \SynBoucleErrStrates{} after the loop with the
+stratified estimate: roughly half.
+
+\emph{The predicted bias appears, and removing it is not free.} The signed gap, weighted by the number of claims, is
+\SynBoucleBiaisEnsemble{} for the pooled estimate and \SynBoucleBiaisStrates{} for the stratified one. In a second
+regime, with reviews at \SynFileCoutRevue{} and an audit of \SynFileSondage{} components per round, the first round
+sends \SynFileRevues{} components to review instead of \SynBoucleRevues{} and the pooled bias is
+\SynFileBiaisEnsemble{} against \SynFileBiaisStrates. The pooled estimate is biased downwards, as
+Proposition~\ref{prop:strata} predicts, and the stratified one much less. But the stratified estimate is not the more
+accurate: its mean absolute error is \SynBoucleErrStrates{} against \SynBoucleErrEnsemble{} in the first regime and
+\SynFileErrStrates{} against \SynFileErrEnsemble{} in the second, because a stratum mean that rests on a few audited
+components is noisy.
+
+\emph{Acceptance loosens when reliabilities are learned.} In the first round the chain accepts
+\SynBoucleAccepteesUn{} classes, \SynBoucleJustesseUn{} of them right. In the second, learned reliabilities replace
+the conservative declared priors: \SynBoucleAccepteesDeux{} classes are accepted and their accuracy falls to
+\SynBoucleJustesseDeux, to be compared with the $1-\theta$ of Lemma~\ref{lem:accept}, which assumes calibration; it
+is \SynBoucleJustesseTrois{} in the third round. Nearly all model calls are made in the first round, since the
+journal prevents paying twice.
+
+\subsection{Safeguards of the agents}\label{sec:guards}
+
+\emph{Grounding check.} On \SynAncNotes{} synthetic notes that quote \SynAncLegitimes{} numerals of their evidence in
+the admitted forms (verbatim, rounded, a proportion written as a percentage), the check raised
+\SynAncFaussesAlertes{} false alarms. It flagged \SynAncRappelInventes{} of \SynAncInventes{} numbers unrelated to
+the evidence, the \SynAncManques{} misses being numbers that coincide with a value the matching rules admit, and
+\SynAncRappelRetouches{} of the numbers obtained by changing one digit of a number of the evidence. A number that is
+in the evidence but attached to the wrong quantity is, by construction, not detected.
+
+\emph{Containment.} A hostile stand-in model answered the pilot with random replies, malformed, out of the list or
+adversarial, over \SynConfEpisodes{} episodes and \SynConfTours{} turns. Of its \SynConfHorsListe{} requests for tools
+outside the list, \SynConfExecutees{} were executed; \SynConfExceptions{} exceptions escaped and
+\SynConfDepassements{} episodes exceeded the turn limit.
+
+% ======================================================================================================================
+\section{Deployment and post-launch results}\label{sec:deployment}
+
+\apres{The track requires a quantification of post-launch performance, and offline tests, even on real data, do not
+count. This section must state who uses the system and since when, and what was measured after launch: the
+components classified, the reviews done and the time they took, the model calls and their cost, the measured
+reliability of each source type, the accuracy of the accepted classes found by the audit, the decisions that
+changed, and the realised value against the predicted one.}
+
+The system is implemented and tested but has not run on the site's data and is not deployed. What follows is the
+reporting protocol, with the two tables that the command of Appendix~\ref{app:repro} fills from the installation it
+is run on. \noteechelle
+
+\paragraph{Constraints on deployment.} The package is designed for a locked-down workstation: it needs no
+administrator rights and no exchange with the outside to install or to run, and an installation diagnostic checks
+the installed files against a manifest of hashes and reports the local model servers that answer. The same package
+runs without a model (fixed plan), with a model served on the workstation, or in a container on a virtual machine
+of the owner's infrastructure. \apres{the site, its volumes and its users; the hardware and the model actually
+used, with name, version, quantisation and licence; the measured throughput and the failure rate of structured
+output.}
+
+\begin{table}[t]
+\caption{State of the bill of materials after a run of the acquisition chain. Columns: quantity; its value in the
+run. \protect\demo}\label{tab:case}
+\centering
+\begin{tabular}{@{}lr@{}}
+\toprule
+Quantity & Value \\
+\midrule
+Components in the bill of materials & \CasCompoPieces \\
+Class validated by a person & \CasCompoValidees \\
+Class accepted without review & \CasCompoAcceptees \\
+No established class (sent to review, or left) & \CasCompoFile \\
+Calls to the language model & \CasCompoAppels \\
+Components without any paid acquisition & \CasCompoSansAppel \\
+Cost of the paid acquisitions & \CasCompoCout \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Measured reliability of the source types. Columns: source type; declared prior; claims on validated
+components; how many of these were right; reliability used by the fusion. \protect\demo}\label{tab:casesources}
+\centering
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.42\linewidth}rrrr@{}}
+\toprule
+Source type & Declared & Verified & Right & Used \\
+\midrule
+\corps{t_cas_sources}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Volumes and effort (Table~\ref{tab:case}).} \apres{how many components were classified and at what
+cost; the number of reviews, who did them and the time they took per component; the share of the annual mass whose
+class is now established.}
+
+\paragraph{Reliabilities and audit (Table~\ref{tab:casesources}).} \apres{the measured reliability of each source
+type against its declared prior, with the size of each stratum; the accuracy of the accepted classes found by the
+audit, with its interval, against $1-\theta$; whether the dip of Section~\ref{sec:loop} appeared when learned
+reliabilities replaced the priors.}
+
+\paragraph{The language model in use.} \apres{accuracy of the description reading on validated parts; the result of
+the instruction search (held-out score before and after, with its test); the tool calls made by the pilot, the
+numbers flagged by the grounding check, the reviewer's reservations, and what the manager did with the note.}
+
+\paragraph{Decisions and value.} \apres{the disposition decisions that changed once classes were established, with
+one or two anonymised examples; the realised annual value against the stake that justified the spending and against
+the value predicted by the disposition model.}
+
+% ======================================================================================================================
+\section{Lessons learned}\label{sec:lessons}
+
+These lessons come from the design work and from the synthetic study, as labelled. None comes from the field.
+
+\emph{Budget people before model calls} (synthetic). With model calls priced far below a review, the budget screen
+saved \SynPolEconomieAppels{} of the calls and changed net value little, while a budget blind to the stake lost a
+large part of the value by sending reviews to the wrong components. We built the screen to save model calls; it
+turned out to be for the allocation of human attention, and for the guarantee of Lemma~\ref{lem:budget}.
+
+\emph{Audit what nobody looks at} (design defect, found by simulation). Our first strata, ``accepted'' and ``not
+accepted'', looked natural and were wrong: components left for want of stake are also seen by nobody. The existing
+tests did not catch it; a simulation that knows the truth and closes the loop did.
+
+\emph{Do not let learned reliabilities loosen acceptance without a continued audit} (synthetic). When measured
+reliabilities replaced cautious priors, more classes were accepted and their accuracy fell (\SynBoucleJustesseUn{}
+to \SynBoucleJustesseDeux) before recovering in part. The audit has to continue after the first rounds.
+
+\emph{Unbiased is not the same as accurate} (synthetic). Stratifying removed the predicted bias and did not reduce
+the mean absolute error, and a handful of validations made the fusion worse than its priors.
+
+\emph{A model's answer is a claim} (design and synthetic). Storing what a model says as a claim with a provenance,
+never as a fact, lets one store hold rules, documents, models and people; and counting two readers of one text as
+two sources raised the share of accepted classes and lowered their accuracy.
+
+\emph{Fix the outward query before reading untrusted text, and keep a model-free path} (design). Building requests
+from bill-of-materials fields before any model call makes confidentiality independent of how the model behaves, and
+the fixed plan made the system testable and installable before any model was chosen.
+
+\emph{A deterministic check is cheap and partial} (synthetic). The numeric check raised no false alarm and caught
+nearly all invented numbers; it cannot catch a correct number in the wrong sentence.
+
+\apres{lessons from the field: what the reviewers and the manager used and ignored, which sources proved better or
+worse than declared, which failures occurred with the real model, and what was changed as a result.}
+
+% ======================================================================================================================
+\section{Conclusion}\label{sec:conclusion}
+
+A fact is worth at most what the decision that uses it can earn from it, and in this setting that ceiling is cheap
+to compute. Used as a budget, it bounds what a system may spend on language-model calls and on people, component by
+component; with sources whose reliability is measured under an audit design and a private, confined model, spending
+and confidentiality do not depend on the model behaving well. Whether the layer delivers value on a real bill of
+materials is what the pending deployment has to show.
+
+\paragraph{Limitations and ethical considerations.} The evidence is proofs and synthetic experiments; nothing has
+been measured on the site and no real language model has been run. The results rest on
+Assumptions~\ref{as:noerror} and~\ref{as:loss}, on calibration in Lemma~\ref{lem:accept}, on independence of claims
+as far as provenance is traced, and on a random audit and a fully reviewed queue in Proposition~\ref{prop:strata}.
+Assumption~\ref{as:loss} ignores the penalty that a recycler may charge for a contaminated stream. Reliabilities
+are per source type, not per model version or family of parts. A human validation is taken as ground truth,
+although reviewers err. A component has a single class, the chain follows a fixed cheapest-first order, and the
+costs are working assumptions. Our positioning against prior work rests on a limited reading of the
+literature, not on a systematic search. On the ethical side, the system recommends and people decide; a wrong class
+can send material to the wrong treatment route, and the stake counts only what a class can earn, so regulatory
+obligations have to be handled outside it; the knowledge base records who validated what.
+
+\paragraph{Generative AI usage.} The software, the proofs and the text of this draft were prepared with the
+assistance of a generative language-model system under the direction of the authors, who are responsible for the
+content. The proofs were checked by automated reviews and numerical tests, not by peer review. \apres{to adapt to the
+policy in force and to what the authors rewrote.}\label{fin:contenu}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\appendix
+\input{annexe}
+
+\end{document}
