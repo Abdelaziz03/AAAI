@@ -18,6 +18,14 @@ SOURCES = {"kdd": ["document.tex", "annexe.tex"], "icaps": ["document.tex", "sup
 LATEX = bool(shutil.which("pdflatex") and shutil.which("bibtex"))
 
 
+def copie(destination: Path) -> Path:
+    """Copie de travail du dossier des papiers : sans PDF compilés ni fichiers de LaTeX, mais avec les figures."""
+    def ecarter(dossier, noms):
+        return [n for n in noms if n == "site" or n.endswith((".zip", ".aux", ".log", ".out", ".blg")) or (n.endswith(".pdf") and not n.startswith("fig_"))]
+    shutil.copytree(PAPIER, destination, ignore=ecarter)
+    return destination
+
+
 def texte(papier: str) -> str:
     return "\n".join((PAPIER / papier / f).read_text(encoding="utf-8") for f in SOURCES[papier])
 
@@ -47,7 +55,7 @@ def test_rien_n_est_presente_comme_un_resultat_de_terrain(papier):
     système n'a pas tourné sur les données du site, et ce qui attend ces données est marqué."""
     t = sans_commentaires(texte(papier))
     assert "\\apres{" in t and "synthetic" in t.lower()
-    assert re.search(r"has not (yet )?run on", t)
+    assert re.search(r"has not (yet )?run on", " ".join(t.split()))
     for bloc in re.findall(r"\\begin\{table\*?\}.*?\\end\{table\*?\}", t, flags=re.S):
         if re.search(r"\\Cas[A-Z]", bloc) or "t_cas_" in bloc:
             assert "\\demo" in bloc, bloc[:200]
@@ -70,8 +78,7 @@ def test_anonymat_selon_la_conference():
 @pytest.mark.skipif(not LATEX, reason="pdflatex ou bibtex absent : compilation non essayée")
 @pytest.mark.parametrize("papier, nom, limite", [("kdd", "kdd", 8), ("icaps", "icaps", 8)])
 def test_compile_et_tient_dans_la_limite(tmp_path, papier, nom, limite):
-    d = tmp_path / "papier"
-    shutil.copytree(PAPIER, d, ignore=shutil.ignore_patterns("*.pdf", "*.zip", "site", "*.aux", "*.log", "*.out", "*.blg"))
+    d = copie(tmp_path / "papier")
     dossier = d / papier
     latex = ["pdflatex", "-interaction=nonstopmode", "-halt-on-error", nom + ".tex"]
     for commande in (latex, ["bibtex", nom], latex, latex):
@@ -86,8 +93,7 @@ def test_compile_et_tient_dans_la_limite(tmp_path, papier, nom, limite):
 
 @pytest.mark.skipif(not LATEX, reason="pdflatex ou bibtex absent : compilation non essayée")
 def test_supplement_icaps_compile(tmp_path):
-    d = tmp_path / "papier"
-    shutil.copytree(PAPIER, d, ignore=shutil.ignore_patterns("*.pdf", "*.zip", "site", "*.aux", "*.log", "*.out", "*.blg"))
+    d = copie(tmp_path / "papier")
     pdf = P.compiler(d, papier="icaps_supplement")
     assert pdf is not None and pdf.name == "supplement.pdf" and pdf.stat().st_size > 50_000
 
@@ -96,11 +102,7 @@ def test_supplement_icaps_compile(tmp_path):
 def test_archive_overleaf_du_papier(tmp_path, papier):
     """L'archive pour Overleaf porte le texte, la bibliographie, les définitions communes et les chiffres, et son
     document se compile seul, à plat."""
-    d = tmp_path / "papier"
-    shutil.copytree(PAPIER, d, ignore=shutil.ignore_patterns("*.pdf", "*.zip", "site", "*.aux", "*.log", "*.out", "*.blg"))
-    (d / "genere").mkdir(exist_ok=True)
-    for f in (PAPIER / "genere").iterdir():                     # les figures PDF ont été écartées par la copie
-        shutil.copy(f, d / "genere" / f.name)
+    d = copie(tmp_path / "papier")
     archive = P.archive_overleaf(d, demo=True, papier=papier)
     assert archive.name == {"kdd": "KDD_Overleaf.zip", "icaps": "ICAPS_Overleaf.zip"}[papier]
     with zipfile.ZipFile(archive) as z:
