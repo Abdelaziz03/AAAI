@@ -40,6 +40,8 @@ def fichiers(racine: Path = DOSSIER) -> list:
         nom = f.as_posix()
         if nom.startswith("papier/") and (nom.endswith("_site.pdf") or nom.endswith("_site.bbl") or nom.endswith("_Overleaf_site.zip")):
             return False                                        # versions des papiers à vos chiffres
+        if (f.name.startswith("ERC_DMS") and f.suffix == ".html") or (f.name.startswith("reglages") and f.suffix == ".json"):
+            return False                                        # tableau DMS sur vos chiffres, réglages du poste (nom du site)
         return (nom == "papier/manuscrit_site.tex" or not nom.startswith(JAMAIS)) and nom not in JAMAIS_EXACT and f.suffix not in SUFFIXES_LATEX
     return sorted([f for f in out if garde(f)], key=lambda f: f.as_posix())
 

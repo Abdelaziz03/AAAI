@@ -37,3 +37,6 @@ __pycache__/
 /papier/*/*.toc
 /papier/*_Overleaf.zip
 /papier/*_Overleaf_site.zip
+# Tableau DMS : page sur les chiffres du site et réglages du poste (nom du site, feuille de route)
+ERC_DMS*.html
+reglages*.json

@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tableau DMS circularité</title>
+<style>
+:root {
+  --fond: #f6f7f9; --carte: #ffffff; --trait: #dfe3e8; --texte: #16191d; --texte2: #5b6470; --texte3: #8a929c;
+  --serie1: #257de0; --serie1-doux: #cce3fd; --serie2: #f47230; --serie3: #00b894; --alerte-fond: #fff6e5; --alerte-trait: #f2a600;
+  --ombre: 0 1px 2px rgba(20, 30, 45, .06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --fond: #111315; --carte: #191c1f; --trait: #2c3136; --texte: #eef0f2; --texte2: #a4acb5; --texte3: #7b838c;
+    --serie1: #338ced; --serie1-doux: #173a61; --serie2: #e76624; --serie3: #00a888; --alerte-fond: #2b2413; --alerte-trait: #d28e05;
+    --ombre: none;
+  }
+}
+:root[data-theme="dark"] {
+  --fond: #111315; --carte: #191c1f; --trait: #2c3136; --texte: #eef0f2; --texte2: #a4acb5; --texte3: #7b838c;
+  --serie1: #338ced; --serie1-doux: #173a61; --serie2: #e76624; --serie3: #00a888; --alerte-fond: #2b2413; --alerte-trait: #d28e05;
+  --ombre: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+header, main, footer { max-width: 1500px; margin: 0 auto; padding: 0 20px; }
+header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; padding-top: 18px; padding-bottom: 10px; }
+h1 { font-size: 24px; margin: 0; letter-spacing: -.01em; }
+.sous-titre { color: var(--texte2); margin-top: 2px; }
+.outils { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; color: var(--texte2); font-size: 13px; }
+button { font: inherit; color: var(--texte); background: var(--carte); border: 1px solid var(--trait); border-radius: 8px; padding: 5px 10px; cursor: pointer; }
+button:hover { border-color: var(--texte3); }
+.legende { display: flex; gap: 12px; flex-wrap: wrap; }
+.pastille { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--texte2); white-space: nowrap; }
+.pastille i { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid currentColor; }
+.pastille.mesure i { background: currentColor; }
+.pastille.estime i { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+.pastille.simule i { width: 8px; height: 8px; border-radius: 1px; transform: rotate(45deg); }
+.accroche { font-size: 17px; line-height: 1.4; margin: 0; max-width: 1100px; }
+.accroche b { font-weight: 650; }
+main { display: grid; gap: 14px; padding-bottom: 18px; }
+.tuiles { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.deux { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); }
+.carte { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 16px 18px; box-shadow: var(--ombre); min-width: 0; }
+.carte h2 { font-size: 15px; margin: 0 0 2px; }
+.carte .chapeau { color: var(--texte2); font-size: 13px; margin: 0 0 12px; }
+.tuile .intitule { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; color: var(--texte2); font-size: 13px; }
+.tuile .grand { font-size: 38px; font-weight: 650; letter-spacing: -.02em; line-height: 1.1; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+.tuile .grand small { font-size: 17px; font-weight: 500; color: var(--texte2); letter-spacing: 0; }
+.tuile .detail { color: var(--texte2); font-size: 13px; }
+.tuile.scenario { border-style: dashed; }
+.barres { display: grid; gap: 7px; }
+.barre { display: grid; grid-template-columns: minmax(120px, 34%) 1fr; gap: 10px; align-items: center; font-size: 13px; }
+.barre .nom { color: var(--texte); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barre .nom small { color: var(--texte2); }
+.barre .piste { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.barre .plein { height: 12px; border-radius: 0 4px 4px 0; background: var(--serie1); min-width: 2px; flex: none; max-width: 55%; }
+.barre .plein.b { background: var(--serie2); }
+.barre .val { color: var(--texte2); font-variant-numeric: tabular-nums; min-width: 0; }
+.paire { display: grid; gap: 3px; }
+.cle { display: flex; gap: 14px; font-size: 12px; color: var(--texte2); margin-bottom: 8px; }
+.cle span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; background: var(--serie1); vertical-align: -1px; }
+.cle span.b::before { background: var(--serie2); }
+.cle span.c::before { background: var(--serie3); }
+.cle span.d::before { background: var(--texte3); }
+h3 { font-size: 13.5px; margin: 16px 0 2px; }
+.defile { overflow-x: auto; }
+svg.colonnes { width: 100%; min-width: 520px; height: auto; display: block; margin-top: 6px; }
+svg.colonnes text { fill: var(--texte2); font-size: 11px; font-family: inherit; }
+svg.colonnes line { stroke: var(--trait); stroke-width: 1; }
+svg.colonnes .s0 { fill: var(--serie1); } svg.colonnes .s1 { fill: var(--serie2); } svg.colonnes .s2 { fill: var(--serie3); } svg.colonnes .s3 { fill: var(--texte3); }
+ul.dependances { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 4px; font-size: 13px; }
+ul.dependances li { display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+ul.dependances b { font-weight: 600; }
+.fin { display: grid; gap: 14px; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+@media (max-width: 900px) { .fin { grid-template-columns: 1fr; } }
+table { border-collapse: collapse; width: 100%; font-size: 13px; table-layout: auto; }
+td { overflow-wrap: anywhere; }
+th, td { text-align: left; padding: 5px 8px 5px 0; border-bottom: 1px solid var(--trait); vertical-align: top; }
+th { color: var(--texte2); font-weight: 500; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-right: 0; padding-left: 8px; }
+.note { color: var(--texte2); font-size: 12.5px; margin: 10px 0 0; }
+.encadre { background: var(--alerte-fond); border-left: 3px solid var(--alerte-trait); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 13px; margin: 0 0 12px; }
+.compteurs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+.compteur { border: 1px solid var(--trait); border-radius: 10px; padding: 9px 11px; }
+.compteur b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.compteur span { color: var(--texte2); font-size: 12.5px; }
+.boucle { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; counter-reset: pas; margin-bottom: 4px; }
+.pas { border: 1px solid var(--trait); border-radius: 10px; padding: 10px 12px; font-size: 13px; position: relative; }
+.pas::before { counter-increment: pas; content: counter(pas); display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--serie1-doux); color: var(--texte); font-weight: 650; font-size: 12px; margin-bottom: 6px; }
+.pas b { display: block; margin-bottom: 2px; }
+.pas span { color: var(--texte2); }
+.hypotheses { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px 22px; }
+.hypothese label { display: block; font-size: 13px; }
+.hypothese .saisie { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+.hypothese input { font: inherit; width: 96px; padding: 4px 6px; border: 1px solid var(--trait); border-radius: 6px; background: var(--fond); color: var(--texte); text-align: right; }
+.hypothese .source { color: var(--texte3); font-size: 12px; margin-top: 2px; }
+.etapes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.etape { border: 1px solid var(--trait); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+.etape.encours { border-color: var(--serie1); box-shadow: inset 3px 0 0 var(--serie1); }
+.etape b { display: block; }
+.etape em { font-style: normal; color: var(--texte3); font-size: 12px; }
+.etape span { color: var(--texte2); }
+ol.demandes { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+footer { color: var(--texte3); font-size: 12px; padding-top: 4px; padding-bottom: 26px; }
+@media print { body { background: #fff; } .outils button { display: none; } .carte { box-shadow: none; break-inside: avoid; } }
+@media (max-width: 520px) { .deux { grid-template-columns: 1fr; } .barre { grid-template-columns: 1fr; } .tuile .grand { font-size: 32px; } header, main, footer { padding: 0 16px; } header { padding-top: 14px; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="titre"></h1>
+    <div class="sous-titre" id="sous-titre"></div>
+  </div>
+  <div class="outils">
+    <div class="legende" id="legende"></div>
+    <button id="theme" type="button"></button>
+  </div>
+</header>
+<main>
+  <p class="accroche" id="accroche"></p>
+  <section class="tuiles" id="tuiles"></section>
+  <section class="deux">
+    <article class="carte" id="valeur"></article>
+    <article class="carte" id="flux"></article>
+  </section>
+  <section class="deux">
+    <article class="carte" id="risque"></article>
+    <article class="carte" id="savoir"></article>
+  </section>
+  <article class="carte" id="apprend"></article>
+  <article class="carte" id="scenario"></article>
+  <section class="fin">
+    <article class="carte" id="route"></article>
+    <article class="carte" id="demandes"></article>
+  </section>
+</main>
+<footer id="pied"></footer>
+<script id="textes" type="application/json">
+{
+"fr": {
+  "titre": "Circularité : tableau DMS",
+  "genere": "généré le {0} à {1}",
+  "theme": "Clair / sombre",
+  "theme_aide": "Changer le thème clair ou sombre",
+  "natures": {"mesure": "mesuré", "estime": "estimé", "manque": "à obtenir", "simule": "simulation"},
+  "inconnu": "à obtenir",
+  "bacs": {"autres": "autres"},
+  "accroche_jete": "Chaque année, {0} sont jetées ({p}), soit {1} au coût standard. ",
+  "accroche_savoir": "Pour décider lesquelles réemployer, réparer ou trier, {0} manquent encore : elles sont dans la tête de ceux qui réparent et de ceux qui interviennent sur le terrain. Ce tableau suit ce que l'on jette, ce que l'on sait, et ce qu'il reste à apprendre.",
+  "n_pieces": "{0} pièces",
+  "n_reponses": "{0} réponses",
+  "pieces": "pièces",
+  "reponses": "réponses",
+  "tuile_jete": "Jeté chaque année",
+  "tuile_jete_detail": "{0} · {1} USD au coût standard · {2}",
+  "tuile_recup": "Récupérable par an",
+  "tuile_recup_detail": "réemploi {0} € · tri {1} € · scénario modifiable plus bas",
+  "tuile_co2": "CO₂ évité par an",
+  "tuile_co2_detail": "réemploi {0} t · recyclage {1} t · scénario modifiable",
+  "tuile_matieres": "Exposition aux matières critiques",
+  "tuile_matieres_unite": "% de la masse jetée",
+  "tuile_matieres_detail": "{0} par an de composants qui contiennent {1}{2} · teneurs à caractériser",
+  "tuile_matieres_autre": " ou une autre matière de la liste européenne",
+  "tuile_savoirs": "Savoirs à capturer",
+  "tuile_savoirs_detail": "{0} déjà connues sur {1} · auprès des réparateurs, des ingénieurs terrain, de la finance",
+  "valeur_titre": "D'où vient la valeur jetée",
+  "valeur_chapeau": "Coût standard des composants jetés en un an, par famille ({0}). Le coût standard est une référence provisoire : ce n'est ni un prix de revente ni une valeur de réemploi.",
+  "valeur_barre": "{0} pièces par an",
+  "valeur_haut": "Les composants qui pèsent le plus",
+  "atelier": "Atelier",
+  "pieces_an": "Pièces / an",
+  "usd_an": "USD / an",
+  "valeur_atelier": "{0} : {1} pièces, {2} par an",
+  "valeur_note": "{0} références suivies ; {1} sans poids et {2} sans coût standard : elles comptent en pièces, pas en kilogrammes ni en dollars.",
+  "flux_titre": "Le flux est-il bien mesuré ?",
+  "flux_chapeau": "Masse estimée à partir des composants, contre masse pesée dans les bacs, tous ateliers{0}. Un modèle qui retrouve la balance mérite qu'on s'y fie.",
+  "flux_jours": ", sur {0} jours",
+  "flux_estime": "estimé par les composants",
+  "flux_pese": "pesé dans les bacs",
+  "flux_ratio": "pesé = {0} de l'estimé",
+  "flux_note": "L'écart restant vient des pièces sans poids connu, des emballages et de ce qui est jeté sans être enregistré : c'est un savoir de terrain à compléter par la pesée.",
+  "collectes_titre": "Masse pesée à chaque collecte, par mois",
+  "collectes_texte": "{0} collectes, la dernière le {1}.",
+  "collectes_douze": " Douze derniers mois : {0}.",
+  "collectes_vides": " Les douze mois d'avant comptent {0} mois sans collecte enregistrée : pas de comparaison d'une année sur l'autre.",
+  "collectes_avant": " Les douze mois d'avant : {0} ({1}).",
+  "collectes_aide": "Masse pesée par mois et par bac, en kilogrammes",
+  "collectes_bulle": "{0} · {1} : {2} kg (total {3} kg)",
+  "risque_titre": "Risque d'approvisionnement : ce que contiennent les composants jetés",
+  "risque_chapeau": "Masse annuelle des composants dont la famille contient une matière critique ou stratégique de la liste européenne (règlement 2024/1252). Présence repérée par famille ; les teneurs restent à caractériser.",
+  "risque_barre": "{0} · {1} pièces",
+  "risque_familles": "familles de composants : {0}",
+  "risque_precieux": "de composants avec or, argent ou palladium : ce qui fixe le prix des cartes",
+  "risque_sans_matiere": "de composants dont la matière n'est pas renseignée",
+  "risque_delais": "délais d'approvisionnement des pièces neuves : à obtenir des achats pour chiffrer le risque évité",
+  "risque_origine": "D'où viennent ces matières",
+  "risque_note": "Lecture : chaque kilogramme réemployé ou trié garde ces matières en Europe au lieu de dépendre de leur importation. Les parts de marché sont des ordres de grandeur publiés, et la liste européenne est à re-vérifier contre le texte officiel avant toute diffusion.",
+  "savoir_titre": "Mémoire d'expertise : ce qu'il reste à capturer, et auprès de qui",
+  "savoir_chapeau": "Sur {0} composants examinés{1}, ce que personne n'a encore écrit. Chaque ligne est une question à poser à ceux qui savent, avant qu'ils ne partent.",
+  "savoir_absent": "Le classeur d'aide à la décision n'a pas été fourni : la liste des savoirs à capturer n'est pas affichée.",
+  "savoir_barre": "{0} composants",
+  "savoir_demander": "À demander : {0}",
+  "savoir_categories": "catégories proposées par règles et recherche : à confirmer par un expert",
+  "savoir_nature": "composants dont la fonction réelle est décrite",
+  "savoir_terrain": "événements de terrain déjà enregistrés{0} : une mémoire existante, à relier aux composants",
+  "apprend_titre": "Un système qui apprend de ceux qui savent",
+  "apprend_chapeau": "Le savoir d'un réparateur ou d'un ingénieur terrain n'est demandé qu'une fois : sa réponse est gardée, datée, signée, et sert à toutes les pièces voisines. Trois agents (un pilote, un rédacteur, un relecteur) travaillent sur un modèle de langage hébergé sur le site : ils n'ont que des outils vérifiés, et chaque nombre qu'ils écrivent est contrôlé contre les données.",
+  "boucle": [
+    ["Les sources proposent", "règles, pièces voisines déjà validées, documents de fabricants, modèle de langage hébergé sur le site"],
+    ["La question n'est posée que si elle vaut la peine", "l'enjeu de la pièce doit couvrir le temps de l'expert"],
+    ["L'expert tranche", "sa décision devient la référence, avec son nom et sa date"],
+    ["Chaque décision note les sources", "le système mesure ce que vaut une règle, un document, un modèle"],
+    ["La pièce suivante coûte moins de questions", "ce qui est sûr est accepté seul, et contrôlé par sondage"]
+  ],
+  "memoire_decisions": "décisions d'experts enregistrées ",
+  "memoire_propositions": "propositions des sources gardées avec leur provenance ",
+  "memoire_fiabilite": "fiabilité mesurée : {0} ({1} vérifications ; supposée {2})",
+  "memoire_absente": "décisions d'experts enregistrées sur le site : la boucle démarre avec les premières validations des réparateurs",
+  "simu_erreur": "écart entre la fiabilité supposée des sources et la vraie, après trois tours de validation ",
+  "simu_acceptees": "pièces sur {0} classées sans déranger personne ",
+  "simu_contre": "{0} contre {1}",
+  "simu_valeur": "de la valeur accessible, avec le système puis avec la revue humaine seule ",
+  "simu_inventes": "des nombres inventés par un modèle de langage sont signalés par un contrôle automatique ",
+  "apprend_note": "Les chiffres marqués « simulation » viennent d'essais sur des nomenclatures fictives : ils montrent le mécanisme, pas un résultat du site. Aucun modèle de langage n'a encore tourné sur les données réelles.",
+  "scenario_titre": "Scénario : ce que l'on suppose",
+  "scenario_chapeau": "Les deux tuiles en pointillés se calculent avec ces hypothèses. Modifiez-les : tout se recalcule. Aucune n'est un résultat ; chacune dit d'où elle vient et ce qui la remplacera.",
+  "scenario_resume": "Avec ces hypothèses : {0} de pièces électroniques réemployées et {1} triées par an, soit {2} € (réemploi {3} €, tri {4} €) et {5} t CO₂e évitées. Le réemploi porte sur {6} ; le tri sur la masse de tous les ateliers.",
+  "scenario_remise": "Revenir aux valeurs de départ",
+  "route_chapeau": "Une même méthode, une famille d'équipements après l'autre. On n'étend que ce qui a prouvé son gain.",
+  "maintenant": "maintenant",
+  "etape": "étape {0}",
+  "demandes_titre": "Ce dont nous avons besoin",
+  "demandes_chapeau": "Pour passer des estimations aux mesures.",
+  "pied": "Mesuré : lu dans les extractions du site. Estimé : calculé avec les hypothèses du scénario, qui ne sont pas des résultats. À obtenir : connu de personne pour l'instant. Page autonome : rien n'est envoyé hors du poste."
+},
+"en": {
+  "titre": "Circularity: DMS board",
+  "genere": "generated {0}, {1}",
+  "theme": "Light / dark",
+  "theme_aide": "Switch between light and dark theme",
+  "natures": {"mesure": "measured", "estime": "estimated", "manque": "not yet known", "simule": "simulation"},
+  "inconnu": "not yet known",
+  "bacs": {"autres": "other", "DEEE": "WEEE", "DIB": "General waste", "Métal": "Metal"},
+  "accroche_jete": "Every year, {0} are thrown away ({p}), worth {1} at standard cost. ",
+  "accroche_savoir": "To decide which ones to reuse, repair or sort, {0} are still missing: they are in the heads of the people who repair and the people who work in the field. This board tracks what we throw away, what we know, and what is left to learn.",
+  "n_pieces": "{0} parts",
+  "n_reponses": "{0} answers",
+  "pieces": "parts",
+  "reponses": "answers",
+  "tuile_jete": "Thrown away each year",
+  "tuile_jete_detail": "{0} · {1} USD at standard cost · {2}",
+  "tuile_recup": "Recoverable per year",
+  "tuile_recup_detail": "reuse {0} € · sorting {1} € · scenario, editable below",
+  "tuile_co2": "CO₂ avoided per year",
+  "tuile_co2_detail": "reuse {0} t · recycling {1} t · scenario, editable below",
+  "tuile_matieres": "Exposure to critical raw materials",
+  "tuile_matieres_unite": "% of discarded mass",
+  "tuile_matieres_detail": "{0} per year of components containing {1}{2} · actual content still to be characterised",
+  "tuile_matieres_autre": " or another material on the EU list",
+  "tuile_savoirs": "Know-how to capture",
+  "tuile_savoirs_detail": "{0} of {1} already known · held by repair technicians, field engineers, finance",
+  "valeur_titre": "Where the discarded value comes from",
+  "valeur_chapeau": "Standard cost of the components thrown away in one year, by family ({0}). Standard cost is a provisional reference: it is neither a resale price nor a reuse value.",
+  "valeur_barre": "{0} parts per year",
+  "valeur_haut": "Components that weigh most in value",
+  "atelier": "Workshop",
+  "pieces_an": "Parts / yr",
+  "usd_an": "USD / yr",
+  "valeur_atelier": "{0}: {1} parts, {2} per year",
+  "valeur_note": "{0} part numbers tracked; {1} have no weight and {2} no standard cost: they count in parts, not in kilograms or dollars.",
+  "flux_titre": "Is the flow measured well?",
+  "flux_chapeau": "Mass estimated from the components against mass weighed in the bins, all workshops{0}. A model that matches the scale can be trusted.",
+  "flux_jours": ", over {0} days",
+  "flux_estime": "estimated from components",
+  "flux_pese": "weighed in the bins",
+  "flux_ratio": "weighed = {0} of the estimate",
+  "flux_note": "The remaining gap comes from parts with no known weight, from packaging, and from what is thrown away without being recorded: shop-floor knowledge to complete by weighing.",
+  "collectes_titre": "Mass weighed at each pickup, by month",
+  "collectes_texte": "{0} pickups, the latest on {1}.",
+  "collectes_douze": " Last twelve months: {0}.",
+  "collectes_vides": " The twelve months before include months with no recorded pickup ({0}): no year-on-year comparison.",
+  "collectes_avant": " The twelve months before: {0} ({1}).",
+  "collectes_aide": "Mass weighed per month and per bin, in kilograms",
+  "collectes_bulle": "{0} · {1}: {2} kg (total {3} kg)",
+  "risque_titre": "Supply risk: what the discarded components contain",
+  "risque_chapeau": "Yearly mass of the components whose family contains a critical or strategic raw material on the EU list (Regulation 2024/1252). Presence is identified by family; actual content still has to be characterised.",
+  "risque_barre": "{0} · {1} parts",
+  "risque_familles": "component families: {0}",
+  "risque_precieux": "of components with gold, silver or palladium: what sets the price of circuit boards",
+  "risque_sans_matiere": "of components with no material recorded",
+  "risque_delais": "lead times of new parts: to obtain from purchasing, to put a figure on the risk avoided",
+  "risque_origine": "Where these materials come from",
+  "risque_note": "How to read: every kilogram reused or sorted keeps these materials in Europe instead of depending on imports. Market shares are published orders of magnitude, and the EU list must be re-checked against the official text before wider circulation.",
+  "savoir_titre": "Expertise memory: what is left to capture, and from whom",
+  "savoir_chapeau": "Across {0} components reviewed{1}, what nobody has written down yet. Each line is a question to ask the people who know, before they leave.",
+  "savoir_absent": "The decision-support workbook was not provided: the list of know-how to capture is not shown.",
+  "savoir_barre": "{0} components",
+  "savoir_demander": "Ask: {0}",
+  "savoir_categories": "categories proposed by rules and search: to be confirmed by an expert",
+  "savoir_nature": "components whose actual function is described",
+  "savoir_terrain": "field events already recorded{0}: an existing memory, still to be linked to the components",
+  "apprend_titre": "A system that learns from the people who know",
+  "apprend_chapeau": "What a repair technician or a field engineer knows is asked only once: the answer is kept, dated, signed, and reused for every similar part. Three agents (a pilot, a writer, a reviewer) run on a language model hosted on site: they only have verified tools, and every number they write is checked against the data.",
+  "boucle": [
+    ["Sources propose", "rules, similar parts already validated, manufacturer documents, a language model hosted on site"],
+    ["A question is asked only if it is worth it", "the stake of the part must cover the expert's time"],
+    ["The expert decides", "the decision becomes the reference, with a name and a date"],
+    ["Every decision grades the sources", "the system measures how far a rule, a document or a model can be trusted"],
+    ["The next part needs fewer questions", "what is certain is accepted automatically, and checked by sampling"]
+  ],
+  "memoire_decisions": "expert decisions recorded ",
+  "memoire_propositions": "source statements kept with their provenance ",
+  "memoire_fiabilite": "measured reliability: {0} ({1} checks; assumed {2})",
+  "memoire_absente": "expert decisions recorded on site: the loop starts with the first validations by repair technicians",
+  "simu_erreur": "gap between the assumed and the true reliability of sources, after three validation rounds ",
+  "simu_acceptees": "parts out of {0} classified without asking anyone ",
+  "simu_contre": "{0} vs {1}",
+  "simu_valeur": "of the reachable value, with the system and with human review alone ",
+  "simu_inventes": "of the numbers made up by a language model are flagged by an automatic check ",
+  "apprend_note": "Figures marked “simulation” come from tests on fictional bills of materials: they show the mechanism, not a site result. No language model has run on the real data yet.",
+  "scenario_titre": "Scenario: what we assume",
+  "scenario_chapeau": "The two dashed tiles are computed from these assumptions. Change them: everything recalculates. None is a result; each says where it comes from and what will replace it.",
+  "scenario_resume": "With these assumptions: {0} of electronic parts reused and {1} sorted per year, i.e. {2} € (reuse {3} €, sorting {4} €) and {5} t CO₂e avoided. Reuse covers {6}; sorting covers the mass of all workshops.",
+  "scenario_remise": "Reset to starting values",
+  "route_chapeau": "One method, one equipment family after another. We only extend what has proven its gain.",
+  "maintenant": "now",
+  "etape": "step {0}",
+  "demandes_titre": "What we need",
+  "demandes_chapeau": "To move from estimates to measurements.",
+  "pied": "Measured: read from the site's data extracts. Estimated: computed from the scenario assumptions, which are not results. Not yet known: nobody knows it for now. Self-contained page: nothing is sent off this computer."
+}
+}
+</script>
+<script id="donnees" type="application/json">__ERC_DMS_DONNEES__</script>
+<script>
+(function () {
+  "use strict";
+  var D = JSON.parse(document.getElementById("donnees").textContent);
+  var EN = D.langue === "en", LOC = EN ? "en-US" : "fr-FR";
+  var T = JSON.parse(document.getElementById("textes").textContent)[EN ? "en" : "fr"];
+  var CLE = "erc-dms:hypotheses";
+  document.documentElement.lang = EN ? "en" : "fr";
+
+  function t(cle) {
+    var a = arguments, s = T[cle];
+    if (s === undefined) return cle;
+    return s.replace(/\{(\d)\}/g, function (_, i) { var v = a[Number(i) + 1]; return v === undefined || v === null ? "" : v; });
+  }
+  function el(nom, attrs, enfants) {
+    var e = document.createElement(nom), k;
+    for (k in (attrs || {})) {
+      if (k === "text") e.textContent = attrs[k]; else if (k === "class") e.className = attrs[k]; else e.setAttribute(k, attrs[k]);
+    }
+    (enfants || []).forEach(function (c) { if (c) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function riche(modele, gras) {                       // « {0} » devient le texte en gras de même rang
+    return modele.split(/(\{\d\})/).map(function (m) {
+      var k = /^\{(\d)\}$/.exec(m);
+      return k ? el("b", { text: gras[Number(k[1])] }) : m;
+    });
+  }
+  function connu(v) { return v !== null && v !== undefined && isFinite(v); }
+  function nombre(v, dec) { return connu(v) ? Number(v).toLocaleString(LOC, { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 }) : T.inconnu; }
+  function court(v) {
+    if (!connu(v)) return T.inconnu;
+    var a = Math.abs(v), e = EN ? "" : " ";
+    if (a >= 1e6) return nombre(v / 1e6, 2) + e + "M";
+    if (a >= 1e4) return nombre(v / 1e3, 0) + e + "k";
+    if (a >= 1e3) return nombre(v / 1e3, 1) + e + "k";
+    return nombre(v, a < 10 ? 1 : 0);
+  }
+  function tonnes(kg) { return connu(kg) ? (kg >= 1000 ? nombre(kg / 1000, 1) + " t" : nombre(kg, 0) + " kg") : T.inconnu; }
+  function pourcent(v) { return connu(v) ? nombre(100 * v, 0) + (EN ? "%" : " %") : T.inconnu; }
+  function jour(iso) {
+    var p = String(iso).slice(0, 10).split("-");
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2] || 1)).toLocaleDateString(LOC, { day: "numeric", month: "short", year: "numeric" });
+  }
+  function mois(m) { var p = String(m).split("-"); return new Date(Number(p[0]), Number(p[1]) - 1, 1).toLocaleDateString(LOC, { month: "short", year: "numeric" }); }
+  function bac(nom) { return T.bacs[nom] || nom; }
+  function pastille(nature) { return el("span", { class: "pastille " + nature }, [el("i", { "aria-hidden": "true" }), T.natures[nature]]); }
+  function entete(id, titre, chapeau, nature) {
+    var c = document.getElementById(id);
+    c.textContent = "";
+    c.appendChild(el("h2", {}, [titre + " ", nature ? pastille(nature) : null]));
+    if (chapeau) c.appendChild(el("p", { class: "chapeau", text: chapeau }));
+    return c;
+  }
+  function compteur(grand, texte, nature) {
+    return el("div", { class: "compteur" }, [el("b", {}, [grand]), el("span", {}, [texte, nature ? pastille(nature) : null])]);
+  }
+  function barres(lignes, maxi, classe) {
+    var m = maxi || Math.max.apply(null, lignes.map(function (l) { return l.v || 0; }).concat([1e-9]));
+    return el("div", { class: "barres" }, lignes.map(function (l) {
+      return el("div", { class: "barre", title: l.titre || "" }, [
+        el("div", { class: "nom" }, [l.nom, l.sous ? el("small", { text: "  " + l.sous }) : null]),
+        el("div", { class: "piste" }, [el("div", { class: "plein" + (classe ? " " + classe : ""), style: "width:" + Math.max(0, 100 * (l.v || 0) / m * 0.55).toFixed(1) + "%" }), el("span", { class: "val", text: l.etiquette })])
+      ]);
+    }));
+  }
+
+  // ---------------------------------------------------------------- scénario : hypothèses modifiables
+  var H = {};
+  Object.keys(D.hypotheses).forEach(function (k) { H[k] = D.hypotheses[k].valeur; });
+  try { var garde = JSON.parse(localStorage.getItem(CLE) || "{}"); Object.keys(garde).forEach(function (k) { if (k in H && isFinite(garde[k])) H[k] = Number(garde[k]); }); } catch (e) { /* stockage refusé : valeurs de départ */ }
+
+  function scenario() {
+    var f = D.familles, m = D.mesure;
+    var kgReemploi = m.electronique_kg_an * H.part_reemploi;
+    var reemploi = m.electronique_usd_an * H.part_reemploi * H.valeur_reemploi * H.change;
+    var trie = function (kg) { return kg * H.part_triee; };
+    var tri = trie(f.cartes) * H.prix_cartes + trie(f.cables) * H.prix_cables + trie(f.autres) * H.prix_autres + trie(f.metaux) * H.prix_metaux;
+    var co2Tri = trie(f.cartes + f.cables + f.autres) * H.co2_recyclage_deee + trie(f.metaux) * H.co2_recyclage_metaux;
+    var co2Reemploi = kgReemploi * H.co2_fabrication;
+    return { reemploi: reemploi, tri: tri, euros: reemploi + tri, co2Tri: co2Tri, co2Reemploi: co2Reemploi, co2: co2Tri + co2Reemploi, kgReemploi: kgReemploi, kgTrie: trie(f.cartes + f.cables + f.autres + f.metaux) };
+  }
+
+  // ---------------------------------------------------------------- accroche : ce que dit le tableau, en une phrase
+  function accroche() {
+    var m = D.mesure, sv = D.savoir, z = document.getElementById("accroche");
+    z.textContent = "";
+    z.appendChild(el("span", {}, riche(T.accroche_jete.replace("{p}", D.perimetre), [t("n_pieces", nombre(m.pieces_an)), court(m.usd_an) + " USD"])));
+    if (sv) z.appendChild(el("span", {}, riche(T.accroche_savoir, [t("n_reponses", nombre(sv.a_capturer))])));
+  }
+
+  // ---------------------------------------------------------------- tuiles
+  function tuile(intitule, nature, grand, unite, detail, classe) {
+    return el("article", { class: "carte tuile" + (classe ? " " + classe : "") }, [
+      el("div", { class: "intitule" }, [el("span", { text: intitule }), pastille(nature)]),
+      el("div", { class: "grand" }, [grand + " ", el("small", { text: unite })]),
+      el("div", { class: "detail", text: detail })
+    ]);
+  }
+  function tuiles() {
+    var z = document.getElementById("tuiles"), m = D.mesure, r = D.risque, s = scenario(), sv = D.savoir;
+    var noms = r.par_matiere.slice(0, 3).map(function (x) { return x.matiere.split(" (")[0]; }).join(", ");
+    z.textContent = "";
+    z.appendChild(tuile(T.tuile_jete, "mesure", court(m.pieces_an), T.pieces, t("tuile_jete_detail", tonnes(m.kg_an), court(m.usd_an), D.perimetre)));
+    z.appendChild(tuile(T.tuile_recup, "estime", court(s.euros), "€", t("tuile_recup_detail", court(s.reemploi), court(s.tri)), "scenario"));
+    z.appendChild(tuile(T.tuile_co2, "estime", nombre(s.co2 / 1000, 1), "t CO₂e", t("tuile_co2_detail", nombre(s.co2Reemploi / 1000, 1), nombre(s.co2Tri / 1000, 1)), "scenario"));
+    z.appendChild(tuile(T.tuile_matieres, "mesure", r.total_kg ? nombre(100 * r.porteurs_kg / r.total_kg, 0) : T.inconnu, r.total_kg ? T.tuile_matieres_unite : "",
+      t("tuile_matieres_detail", tonnes(r.porteurs_kg), noms, r.par_matiere.length > 3 ? T.tuile_matieres_autre : "")));
+    if (sv) z.appendChild(tuile(T.tuile_savoirs, "manque", nombre(sv.a_capturer), T.reponses, t("tuile_savoirs_detail", nombre(sv.connus), nombre(sv.connus + sv.a_capturer))));
+  }
+
+  // ---------------------------------------------------------------- valeur et flux
+  function valeur() {
+    var m = D.mesure, c = entete("valeur", T.valeur_titre, t("valeur_chapeau", D.perimetre), "mesure");
+    c.appendChild(barres(m.par_categorie.slice(0, 8).map(function (x) {
+      return { nom: x.categorie, sous: bac(x.bac), v: x.usd, etiquette: court(x.usd) + " USD · " + tonnes(x.kg), titre: t("valeur_barre", nombre(x.pieces)) };
+    })));
+    var corps = el("tbody");
+    m.haut.slice(0, 6).forEach(function (x) {
+      corps.appendChild(el("tr", {}, [el("td", { text: x.description }), el("td", { text: x.atelier }), el("td", { class: "n", text: nombre(x.pieces) }), el("td", { class: "n", text: court(x.usd) })]));
+    });
+    c.appendChild(el("div", { style: "margin-top:14px" }, [el("table", {}, [
+      el("thead", {}, [el("tr", {}, [el("th", { text: T.valeur_haut }), el("th", { text: T.atelier }), el("th", { class: "n", text: T.pieces_an }), el("th", { class: "n", text: T.usd_an })])]), corps])]));
+    if (m.par_atelier.length > 1) c.appendChild(el("div", { class: "compteurs" }, m.par_atelier.map(function (a) {
+      return compteur(court(a.usd) + " USD", t("valeur_atelier", a.atelier, nombre(a.pieces), tonnes(a.kg)));
+    })));
+    c.appendChild(el("p", { class: "note", text: t("valeur_note", nombre(m.composants), nombre(m.sans_poids), nombre(m.sans_cout)) }));
+  }
+  function flux() {
+    var f = D.flux, c = entete("flux", T.flux_titre, t("flux_chapeau", f.jours ? t("flux_jours", nombre(f.jours)) : ""), "mesure");
+    c.appendChild(el("div", { class: "cle" }, [el("span", { text: T.flux_estime }), el("span", { class: "b", text: T.flux_pese })]));
+    var maxi = Math.max.apply(null, f.bacs.map(function (b) { return Math.max(b.estime_kg || 0, b.pese_kg || 0); }).concat([1e-9]));
+    f.bacs.forEach(function (b) {
+      var p = el("div", { class: "paire" });
+      p.appendChild(barres([{ nom: bac(b.bac), v: b.estime_kg, etiquette: tonnes(b.estime_kg) }], maxi).firstChild);
+      p.appendChild(barres([{ nom: "", sous: connu(b.ratio) && b.estime_kg > 0 ? t("flux_ratio", pourcent(b.ratio)) : "", v: b.pese_kg, etiquette: tonnes(b.pese_kg) }], maxi, "b").firstChild);
+      c.appendChild(el("div", { style: "margin-bottom:10px" }, [p]));
+    });
+    c.appendChild(el("p", { class: "note", text: T.flux_note }));
+    if (D.collectes) c.appendChild(colonnes(D.collectes));
+  }
+  var SVG = "http://www.w3.org/2000/svg";
+  function svg(nom, attrs, texte) {
+    var e = document.createElementNS(SVG, nom), k;
+    for (k in attrs) e.setAttribute(k, attrs[k]);
+    if (texte !== undefined) e.textContent = texte;
+    return e;
+  }
+  function colonnes(k) {
+    var bloc = el("div"), n = k.mois.length, L = 640, Hh = 190, g = 40, d = 6, h = 22, b = 22;
+    var totaux = k.mois.map(function (_, i) { return k.series.reduce(function (a, s) { return a + s.kg[i]; }, 0); });
+    var brut = Math.max.apply(null, totaux.concat([1])), ordre = Math.pow(10, Math.floor(Math.log10(brut)));
+    var maxi = Math.ceil(brut / ordre) * ordre; if (maxi / brut > 1.6) maxi = Math.ceil(brut / (ordre / 2)) * (ordre / 2);
+    bloc.appendChild(el("h3", {}, [T.collectes_titre + " ", pastille("mesure")]));
+    var texte = t("collectes_texte", nombre(k.collectes), jour(k.derniere));
+    if (connu(k.douze_mois_kg)) {
+      texte += t("collectes_douze", tonnes(k.douze_mois_kg));
+      if (k.mois_vides_avant > 0) texte += t("collectes_vides", nombre(k.mois_vides_avant));
+      else if (k.douze_mois_avant_kg > 0) {
+        var e = k.douze_mois_kg / k.douze_mois_avant_kg - 1;
+        texte += t("collectes_avant", tonnes(k.douze_mois_avant_kg), (e >= 0 ? "+" : "−") + pourcent(Math.abs(e)));
+      }
+    }
+    bloc.appendChild(el("p", { class: "chapeau", style: "margin-bottom:6px", text: texte }));
+    var classes = ["", "b", "c", "d"];
+    bloc.appendChild(el("div", { class: "cle", style: "margin-bottom:0" }, k.series.map(function (s, i) { return el("span", { class: classes[Math.min(i, 3)], text: bac(s.bac) }); })));
+    var z = svg("svg", { class: "colonnes", viewBox: "0 0 " + L + " " + Hh, role: "img", "aria-label": T.collectes_aide });
+    [0, 0.5, 1].forEach(function (p) {
+      var y = h + (Hh - h - b) * (1 - p);
+      z.appendChild(svg("line", { x1: g, x2: L - d, y1: y, y2: y }));
+      z.appendChild(svg("text", { x: g - 6, y: y + 4, "text-anchor": "end" }, tonnes(maxi * p)));
+    });
+    var pas = (L - g - d) / n, large = Math.max(2, pas - 2);
+    k.mois.forEach(function (m, i) {
+      var bas = Hh - b, x = g + i * pas + (pas - large) / 2;
+      k.series.forEach(function (s, j) {
+        var haut = (Hh - h - b) * s.kg[i] / maxi;
+        if (haut <= 0) return;
+        var r = svg("rect", { x: x.toFixed(1), y: (bas - haut).toFixed(1), width: large.toFixed(1), height: Math.max(0, haut - (j ? 1 : 0)).toFixed(1), class: "s" + Math.min(j, 3) });
+        r.appendChild(svg("title", {}, t("collectes_bulle", mois(m), bac(s.bac), nombre(s.kg[i]), nombre(totaux[i]))));
+        z.appendChild(r);
+        bas -= haut;
+      });
+      var mm = Number(String(m).split("-")[1]);
+      if (mm === 1 || mm === 7 || n <= 8) z.appendChild(svg("text", { x: (x + large / 2).toFixed(1), y: Hh - 6, "text-anchor": "middle" }, mois(m)));
+    });
+    bloc.appendChild(el("div", { class: "defile" }, [z]));
+    return bloc;
+  }
+
+  // ---------------------------------------------------------------- risque matière
+  function risque() {
+    var r = D.risque, c = entete("risque", T.risque_titre, T.risque_chapeau, "mesure");
+    c.appendChild(barres(r.par_matiere.map(function (x) {
+      return { nom: x.matiere, sous: x.statut, v: x.kg, etiquette: t("risque_barre", tonnes(x.kg), nombre(x.pieces)), titre: t("risque_familles", x.categories) };
+    })));
+    c.appendChild(el("div", { class: "compteurs" }, [
+      compteur(tonnes(r.precieux_kg), T.risque_precieux),
+      compteur(r.sans_matiere_kg > 0 ? tonnes(r.sans_matiere_kg) : "0", T.risque_sans_matiere),
+      compteur(pastille("manque"), T.risque_delais)
+    ]));
+    c.appendChild(el("h3", { text: T.risque_origine }));
+    c.appendChild(el("ul", { class: "dependances" }, r.par_matiere.map(function (x) {
+      return el("li", {}, [el("b", { text: x.matiere.split(" (")[0] }), x.dependance ? el("span", { text: x.dependance }) : null, pastille(x.dependance ? "estime" : "manque")]);
+    })));
+    c.appendChild(el("p", { class: "note", text: T.risque_note }));
+  }
+
+  // ---------------------------------------------------------------- savoirs à capturer
+  function savoir() {
+    var s = D.savoir, c = entete("savoir", T.savoir_titre, s ? t("savoir_chapeau", nombre(s.composants), s.periode ? " (" + s.periode + ")" : "") : T.savoir_absent, s ? "manque" : null);
+    if (!s) return;
+    c.appendChild(barres(s.manques.map(function (x) {
+      return { nom: x.quoi, sous: x.qui, v: x.n, etiquette: t("savoir_barre", nombre(x.n)), titre: t("savoir_demander", x.qui) };
+    }), s.composants));
+    var blocs = [compteur(nombre(s.composants), T.savoir_categories),
+                 compteur(connu(s.nature_connue) ? nombre(s.nature_connue) + " / " + nombre(s.composants) : T.inconnu, T.savoir_nature)];
+    if (connu(s.evenements_terrain)) blocs.push(compteur(nombre(s.evenements_terrain), t("savoir_terrain", s.periode_terrain ? " (" + s.periode_terrain + ")" : "")));
+    c.appendChild(el("div", { class: "compteurs" }, blocs));
+  }
+
+  // ---------------------------------------------------------------- apprentissage
+  function apprend() {
+    var c = entete("apprend", T.apprend_titre, T.apprend_chapeau), m = D.memoire, s = D.simulation, blocs = [];
+    c.appendChild(el("div", { class: "boucle" }, T.boucle.map(function (p) { return el("div", { class: "pas" }, [el("b", { text: p[0] }), el("span", { text: p[1] })]); })));
+    if (m) {
+      blocs.push(compteur(nombre(m.validations), T.memoire_decisions, "mesure"));
+      blocs.push(compteur(nombre(m.affirmations), T.memoire_propositions, "mesure"));
+      m.sources.slice(0, 3).forEach(function (x) { blocs.push(compteur(pourcent(x.fiabilite), t("memoire_fiabilite", x.source, nombre(x.verifiees), pourcent(x.depart)))); });
+    } else {
+      blocs.push(compteur(pastille("manque"), T.memoire_absente));
+    }
+    if (s) {
+      blocs.push(compteur(s.erreur_declaree + " → " + s.erreur_apprise, T.simu_erreur, "simule"));
+      blocs.push(compteur(s.acceptees_avant + " → " + s.acceptees_apres, t("simu_acceptees", s.pieces), "simule"));
+      blocs.push(compteur(t("simu_contre", s.valeur_budget, s.valeur_revue_seule), T.simu_valeur, "simule"));
+      blocs.push(compteur(s.nombres_inventes_signales, T.simu_inventes, "simule"));
+    }
+    c.appendChild(el("div", { class: "compteurs" }, blocs));
+    c.appendChild(el("p", { class: "note", text: T.apprend_note }));
+  }
+
+  // ---------------------------------------------------------------- scénario
+  function panneauScenario() {
+    var c = entete("scenario", T.scenario_titre, T.scenario_chapeau, "estime");
+    c.appendChild(el("div", { class: "encadre", id: "resume-scenario" }));
+    var grille = el("div", { class: "hypotheses" });
+    Object.keys(D.hypotheses).forEach(function (k) {
+      var h = D.hypotheses[k], facteur = h.pourcent ? 100 : 1;
+      var champ = el("input", { type: "number", id: "h-" + k, step: String(h.pas * facteur), min: String(h.min * facteur), max: String(h.max * facteur), value: String(+(H[k] * facteur).toFixed(4)) });
+      champ.addEventListener("input", function () {
+        var v = Number(champ.value) / facteur;
+        if (!isFinite(v)) return;
+        H[k] = Math.min(Math.max(v, h.min), h.max);
+        try { localStorage.setItem(CLE, JSON.stringify(H)); } catch (e) { /* stockage refusé */ }
+        tuiles(); resume();
+      });
+      grille.appendChild(el("div", { class: "hypothese" }, [el("label", { for: "h-" + k, text: h.libelle }), el("div", { class: "saisie" }, [champ, el("span", { text: h.pourcent ? "%" : "" })]), el("div", { class: "source", text: h.source })]));
+    });
+    c.appendChild(grille);
+    var remise = el("button", { type: "button", text: T.scenario_remise });
+    remise.addEventListener("click", function () {
+      Object.keys(D.hypotheses).forEach(function (k) { H[k] = D.hypotheses[k].valeur; });
+      try { localStorage.removeItem(CLE); } catch (e) { /* stockage refusé */ }
+      panneauScenario(); tuiles();
+    });
+    c.appendChild(el("div", { style: "margin-top:12px" }, [remise]));
+    resume();
+  }
+  function resume() {
+    var s = scenario(), z = document.getElementById("resume-scenario");
+    if (z) z.textContent = t("scenario_resume", tonnes(s.kgReemploi), tonnes(s.kgTrie), court(s.euros), court(s.reemploi), court(s.tri), nombre(s.co2 / 1000, 1), D.perimetre);
+  }
+
+  // ---------------------------------------------------------------- déploiement et demandes
+  function route() {
+    var c = entete("route", D.ambition, T.route_chapeau);
+    c.appendChild(el("div", { class: "etapes" }, D.etapes.map(function (e, i) {
+      return el("div", { class: "etape" + (i === 0 ? " encours" : "") }, [el("em", { text: i === 0 ? T.maintenant : t("etape", i + 1) }), el("b", { text: e[0] }), el("span", { text: e[1] })]);
+    })));
+  }
+  function demandes() {
+    var c = entete("demandes", T.demandes_titre, T.demandes_chapeau);
+    c.appendChild(el("ol", { class: "demandes" }, D.demandes.map(function (d) { return el("li", { text: d }); })));
+  }
+
+  // ---------------------------------------------------------------- page
+  document.getElementById("titre").textContent = T.titre;
+  document.title = T.titre + (D.site ? " · " + D.site : "");
+  document.getElementById("sous-titre").textContent = [D.site, D.perimetre, t("genere", jour(D.genere_le), String(D.genere_le).slice(11, 16))].filter(Boolean).join(" · ");
+  var leg = document.getElementById("legende"), bouton = document.getElementById("theme");
+  ["mesure", "estime", "manque"].forEach(function (n) { leg.appendChild(pastille(n)); });
+  bouton.textContent = T.theme;
+  bouton.setAttribute("aria-label", T.theme_aide);
+  bouton.addEventListener("click", function () {
+    var r = document.documentElement, sombre = r.getAttribute("data-theme") === "dark" || (!r.getAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    r.setAttribute("data-theme", sombre ? "light" : "dark");
+  });
+  accroche(); tuiles(); valeur(); flux(); risque(); savoir(); apprend(); panneauScenario(); route(); demandes();
+  document.getElementById("pied").textContent = T.pied;
+})();
+</script>
+</body>
+</html>
