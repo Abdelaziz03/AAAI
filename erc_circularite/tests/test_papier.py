@@ -143,6 +143,25 @@ def test_echelle_ne_touche_que_les_montants_de_l_etude_de_cas(cfg):
     assert un["partages"] <= 1                                  # proposition 3 : au plus un type partagé entre deux plans
 
 
+def test_etude_de_cas_les_compteurs_d_acquisition_sont_cumules_sur_tous_les_passages(cfg, monkeypatch):
+    """Appels au modèle, composants sans acquisition payante et coût des acquisitions viennent du journal du cortex :
+    un second passage, qui ne paie plus rien, n'imprime pas des zéros. Composition non calculable : « n/a », pas zéro."""
+    un = P.etude_de_cas(cfg)
+    deux = P.etude_de_cas(cfg)
+    assert un["c_appels"] > 0 and un["c_cout"] > 0 and 0 < un["c_sans_appel"] < un["c_pieces"]
+    assert (deux["c_appels"], deux["c_sans_appel"], deux["c_pieces"]) == (un["c_appels"], un["c_sans_appel"], un["c_pieces"])
+    assert math.isclose(deux["c_cout"], un["c_cout"])
+    with K.Cortex(cfg.cortex) as cx:                          # ce que disent le journal et le bilan du cortex
+        j = cx.journal(C.DOMAINE)
+        assert math.isclose(un["c_cout"], cx.bilan(C.DOMAINE, C.ATTRIBUT)["coût cumulé des acquisitions"])
+        assert un["c_appels"] == int((j["action"].isin(C.ACTIONS_DU_MODELE) & ~j["resultat"].astype(str).str.startswith("échec")).sum())
+        assert un["c_sans_appel"] == un["c_pieces"] - j.loc[j["cout"] > 0, "sujet"].nunique()
+    assert P.nombre(deux["c_appels"]) != "0" and P.nombre(deux["c_cout"], 2) != "0.00"
+    monkeypatch.setattr(C, "executer", lambda ctx: 1 / 0)
+    sans = P.etude_de_cas(cfg)
+    assert sans["c_appels"] is None and sans["c_sans_appel"] is None and sans["c_cout"] is None and P.nombre(sans["c_cout"], 2) == "n/a"
+
+
 def test_toute_macro_du_manuscrit_est_ecrite(ecrit):
     definies = set(re.findall(r"\\newcommand\{\\(\w+)\}", (ecrit["dossier"] / "macros.tex").read_text(encoding="utf-8")))
     sources = [PAPIER / "document.tex", *sorted((PAPIER / "sections").glob("*.tex"))]

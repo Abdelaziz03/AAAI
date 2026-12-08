@@ -348,9 +348,13 @@ def etude_de_cas(cfg, echelle: float = 1.0) -> dict:
         (noms_sources.get(x["Type de source"], x["Type de source"]), nombre(x["A priori (hypothèse)"], 2), nombre(x["Affirmations vérifiées"]), nombre(x["Justes"]),
          nombre(x["Fiabilité"], 2)) for _, x in fiab.sort_values("Affirmations vérifiées", ascending=False).iterrows()]
     st = n.get("statuts") or {}
+    # Appels au modèle, pièces sans acquisition payante et coût : cumulés sur TOUS les passages, depuis le journal du
+    # cortex, pour les pièces de la nomenclature. Les compteurs d'un passage sont à zéro dès le second, puisque rien n'est
+    # payé deux fois : ils sous-estimeraient ce que la composition a coûté chaque fois que la commande est relancée.
+    cumul = n.get("cumul_tous_passages") or {}
     v.update({"c_pieces": n.get("pieces"), "c_validees": st.get("validée", 0) if n.get("pieces") else None, "c_acceptees": st.get("acceptée", 0) if n.get("pieces") else None,
-              "c_file": (st.get("à valider", 0) + st.get("inconnue", 0)) if n.get("pieces") else None, "c_appels": n.get("appels_au_modele"),
-              "c_sans_appel": n.get("pieces_sans_appel_payant"), "c_cout": n.get("cout_des_acquisitions_eur"), "c_modele": n.get("modele_heberge") or "none"})
+              "c_file": (st.get("à valider", 0) + st.get("inconnue", 0)) if n.get("pieces") else None, "c_appels": cumul.get("appels_au_modele"),
+              "c_sans_appel": cumul.get("pieces_sans_appel_payant"), "c_cout": cumul.get("cout_des_acquisitions_eur"), "c_modele": n.get("modele_heberge") or "none"})
     return v
 
 

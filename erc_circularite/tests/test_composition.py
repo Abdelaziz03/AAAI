@@ -188,6 +188,59 @@ def test_fiabilite_par_strates_validations_de_la_file_et_du_sondage():
         assert cx.verite(D, "acc9", A) == "Câble"
 
 
+def test_poids_de_la_loi_beta_quand_une_seule_strate_reste_a_juger():
+    """Quand toute la file a été revue, la fiabilité est celle de la strate du sondage seule : la loi Bêta porte le
+    poids de l'a priori et des validations du sondage, pas celui des validations de la file. C'est alors exactement la
+    loi a posteriori de cette strate. Tant que les deux strates ont des affirmations à juger, le poids ne change pas."""
+    m0 = K.A_PRIORI_SOURCES["document"]
+    a0, b0 = m0 * F0, (1 - m0) * F0
+    B = lambda x, y: math.exp(math.lgamma(x) + math.lgamma(y) - math.lgamma(x + y))
+    loi = lambda cx: cx.fiabilites(D, A).set_index("Type de source").loc["document"]
+    with K.Cortex(":memory:") as cx:
+        for i in range(10):                                   # dix pièces acceptées, quatre dans la file
+            cx.affirmer(D, f"acc{i}", A, "Carte", "document", "site-a")
+            cx.conclure(D, f"acc{i}", A, "Carte", 0.95, "acceptée")
+        for i in range(4):
+            cx.affirmer(D, f"file{i}", A, "Carte", "document", "site-a")
+            cx.conclure(D, f"file{i}", A, "Carte", 0.6, "à valider")
+        for i in range(3):                                    # sondage : la source a raison deux fois sur trois
+            cx.valider(D, f"acc{i}", A, "Carte" if i < 2 else "Câble", "expert", motif="sondage")
+        for i in range(2):                                    # la moitié de la file est revue : la source avait tort
+            cx.valider(D, f"file{i}", A, "Câble", "expert", motif="file")
+        f = loi(cx)
+        assert math.isclose(f["_a"] + f["_b"], F0 + 3 + 2)    # les deux strates ont encore des affirmations à juger : poids inchangé
+        for i in range(2, 4):                                 # toute la file est revue
+            cx.valider(D, f"file{i}", A, "Câble", "expert", motif="file")
+        f = loi(cx)
+        assert math.isclose(f["Fiabilité"], (a0 + 2) / (F0 + 3))
+        assert math.isclose(f["_a"], a0 + 2) and math.isclose(f["_b"], b0 + 1)          # Bêta(a priori + justes, a priori + fausses) du sondage
+        assert (f["dont par sondage"], f["dont dans la file"], f["Affirmations vérifiées"]) == (3, 4, 7)   # la table compte toujours toutes les validations
+        # conséquence sur la croyance : deux documents d'accord, intégrés sur cette loi et non sur une loi plus serrée
+        cx.affirmer(D, "x", A, "Carte", "document", "site-a")
+        cx.affirmer(D, "x", A, "Carte", "document", "site-b")
+        al, be = a0 + 2, b0 + 1
+        juste, faux = B(al + 2, be) / B(al, be), B(al, be + 2) / B(al, be) / (N - 1) ** 2
+        serree = lambda poids: (lambda x, y: (B(x + 2, y) / B(x, y)) / (B(x + 2, y) / B(x, y) + (N - 1) * B(x, y + 2) / B(x, y) / (N - 1) ** 2))(al / (al + be) * poids, be / (al + be) * poids)
+        assert math.isclose(proba(cx)["probabilite"], juste / (juste + (N - 1) * faux))
+        assert not math.isclose(proba(cx)["probabilite"], serree(F0 + 3 + 4), rel_tol=1e-4)   # l'ancien poids comptait les quatre validations de la file
+    with K.Cortex(":memory:") as cx:                         # symétrique : il ne reste à juger que des pièces de la file
+        for i in range(2):
+            cx.affirmer(D, f"acc{i}", A, "Carte", "document", "site-a")
+            cx.conclure(D, f"acc{i}", A, "Carte", 0.95, "acceptée")
+            cx.valider(D, f"acc{i}", A, "Carte", "expert", motif="sondage")
+        for i in range(5):
+            cx.affirmer(D, f"file{i}", A, "Carte", "document", "site-a")
+            cx.conclure(D, f"file{i}", A, "Carte", 0.6, "à valider")
+        for i in range(3):
+            cx.valider(D, f"file{i}", A, "Carte" if i < 1 else "Câble", "expert", motif="file")
+        f = loi(cx)
+        assert math.isclose(f["_a"], a0 + 1) and math.isclose(f["_b"], b0 + 2) and math.isclose(f["Fiabilité"], (a0 + 1) / (F0 + 3))
+        for i in range(3, 5):                                 # plus rien à juger : toutes les validations sont réunies, avec tout leur poids
+            cx.valider(D, f"file{i}", A, "Câble", "expert", motif="file")
+        f = loi(cx)
+        assert math.isclose(f["Fiabilité"], (a0 + 3) / (F0 + 7)) and math.isclose(f["_a"] + f["_b"], F0 + 7)
+
+
 def test_piece_laissee_faute_d_enjeu_n_est_pas_dans_la_strate_de_la_file():
     """Seules les pièces envoyées à une personne forment la strate « file ». Une pièce ni acceptée ni envoyée en revue
     est conclue « laissée » dans le cortex : elle pèse du côté du sondage, sinon les erreurs trouvées dans la file,
@@ -313,11 +366,59 @@ def test_enjeu_et_enjeu_residuel():
     # des classes sans prix qui pèsent ensemble plus de 1 % : on ne peut rien borner, même si chacune est petite
     assert math.isnan(C.enjeu(1000.0, dict({"Plastique": 0.80}, **{f"Sans prix {i}": 0.04 for i in range(5)}), PRIX))
     assert math.isclose(C.enjeu(1000.0, {"Plastique": 0.995, "Sans prix": 0.005}, PRIX), 1000 * 0.995 * 0.05)
-    # ce qu'une erreur peut coûter : masse × probabilité d'erreur × meilleure valeur des classes plausibles
+    # ce qu'accepter la classe retenue peut coûter en espérance (borne du lemme d'acceptation) : masse × somme, sur les
+    # AUTRES classes, de probabilité × valeur nette. C'est l'enjeu moins le terme de la classe retenue.
     p = {"Plastique": 0.93, "Carte": 0.06, "Câble": 0.005, K.HORS: 0.005}
-    assert math.isclose(C.enjeu_residuel(100.0, p, "Plastique", PRIX), 100 * 0.07 * 8.0)
-    assert math.isclose(C.enjeu_residuel(100.0, {"Plastique": 0.99, "Carte": 0.005, "Câble": 0.005}, "Plastique", PRIX), 100 * 0.01 * 0.05)
+    assert math.isclose(C.enjeu_residuel(100.0, p, "Plastique", PRIX), 100 * (0.06 * 8.0 + 0.005 * 2.0))
+    assert math.isclose(C.enjeu_residuel(100.0, p, "Plastique", PRIX, 0.5), 100 * (0.06 * 8.5 + 0.005 * 2.5))    # traitement évité compté ; hors référentiel : 0
+    assert math.isclose(C.enjeu_residuel(100.0, p, "Plastique", PRIX), C.enjeu(100.0, p, PRIX) - 100 * 0.93 * 0.05)
+    # une classe peu probable compte pour ce qu'elle pèse : elle n'est plus écartée sous 1 %
+    assert math.isclose(C.enjeu_residuel(100.0, {"Plastique": 0.99, "Carte": 0.005, "Câble": 0.005}, "Plastique", PRIX), 100 * (0.005 * 8.0 + 0.005 * 2.0))
+    assert C.enjeu_residuel(100.0, {"Carte": 1.0}, "Carte", PRIX) == 0.0                 # classe certaine : rien à perdre
+    assert math.isclose(C.enjeu_residuel(100.0, {"Carte": 0.4, "Câble": 0.6}, "Câble", {"Carte": -2.0, "Câble": 2.0}, 0.5), 0.0)   # l'autre classe coûte plus que la benne
+    # inconnu reste inconnu : masse inconnue, aucune classe retenue, classe plausible sans prix (retenue ou non)
     assert math.isnan(C.enjeu_residuel(None, p, "Plastique", PRIX)) and math.isnan(C.enjeu_residuel(100.0, p, None, PRIX))
+    assert math.isnan(C.enjeu_residuel(float("nan"), p, "Plastique", PRIX))
+    assert math.isnan(C.enjeu_residuel(100.0, {"Plastique": 0.90, "Sans prix": 0.10}, "Plastique", PRIX))
+    assert math.isnan(C.enjeu_residuel(100.0, {"Sans prix": 0.95, "Carte": 0.05}, "Sans prix", PRIX))
+
+
+PRIX_K = dict(zip([f"K{i}" for i in range(8)], [8.0, 5.0, 3.0, 2.0, 1.0, 0.5, 0.2, 0.05]))      # référentiel des bancs d'essai (erc/bancs.py)
+TAU_K = 0.25                                                                                    # traitement évité, €/kg
+
+
+def _croyance_k(p: float, retenue: str = "K7") -> dict:
+    """Croyance p sur une classe, le reste réparti également sur les huit autres valeurs (sept classes et « hors référentiel »)."""
+    autres = [c for c in PRIX_K if c != retenue] + [K.HORS]
+    return dict({retenue: p}, **{c: (1 - p) / len(autres) for c in autres})
+
+
+def test_enjeu_residuel_les_deux_contre_exemples_de_la_relecture():
+    """La règle d'acceptation compare au coût d'une revue la borne du lemme d'acceptation, pas (1 − probabilité) ×
+    masse × meilleure valeur des classes de probabilité ≥ 1 %. Les deux cas calculés par la relecture :
+    (a) pièce lourde crue d'une classe bon marché : l'ancienne règle donnait 2,10 € (acceptée), la borne vaut 18,77 € ;
+    (b) pièce dont l'enjeu (3,28 €) est sous le coût d'une revue : l'ancienne règle donnait 5,03 € (envoyée en revue)."""
+    revue = C.Reglages().cout_revue
+    assert revue == 5.0
+    autres = sum(v + TAU_K for c, v in PRIX_K.items() if c != "K7")                      # 21,45 €/kg : valeurs nettes des sept autres classes
+    b = _croyance_k(0.93)
+    r = C.enjeu_residuel(100.0, b, "K7", PRIX_K, TAU_K)
+    assert math.isclose(r, 100 * 0.00875 * autres) and abs(r - 18.77) < 0.005 and r >= revue
+    assert math.isclose(100 * 0.07 * (PRIX_K["K7"] + TAU_K), 2.10)                       # ce que rendait l'ancienne règle : sous le coût d'une revue
+    b = _croyance_k(0.90)
+    e, r = C.enjeu(6.1, b, PRIX_K, TAU_K), C.enjeu_residuel(6.1, b, "K7", PRIX_K, TAU_K)
+    assert abs(e - 3.28) < 0.005 and e < revue and math.isclose(r, 6.1 * 0.0125 * autres) and r <= e
+    assert 6.1 * 0.10 * (PRIX_K["K0"] + TAU_K) >= revue                                   # l'ancienne règle : 5,03 €, au-dessus du coût d'une revue
+    # sur des croyances quelconques : 0 ≤ borne ≤ enjeu, et l'écart est le terme de la classe retenue
+    rng = np.random.default_rng(0)
+    valeurs = list(PRIX_K) + [K.HORS]
+    for _ in range(300):
+        b = dict(zip(valeurs, map(float, rng.dirichlet(np.full(len(valeurs), rng.uniform(0.05, 2.0))))))
+        retenue = max(b, key=b.get)
+        masse, tau = float(rng.uniform(0, 500)), float(rng.uniform(0, 1))
+        e, r = C.enjeu(masse, b, PRIX_K, tau), C.enjeu_residuel(masse, b, retenue, PRIX_K, tau)
+        net = 0.0 if retenue == K.HORS else PRIX_K[retenue] + tau
+        assert -1e-12 <= r <= e + 1e-9 and math.isclose(e - r, masse * b[retenue] * net, abs_tol=1e-9)
 
 
 class Espion:
@@ -441,6 +542,62 @@ def test_acceptee_seulement_si_une_erreur_coute_moins_qu_une_revue():
                 assert risque >= C.Reglages().cout_revue
 
 
+def _document_de_fiabilite_connue(r: float) -> pd.DataFrame:
+    """Loi Bêta très serrée pour le type « document » : après un document, la croyance vaut r sur la classe qu'il donne
+    et (1 − r) / (N − 1) sur chacune des autres valeurs."""
+    return pd.DataFrame({"Type de source": ["document"], "_a": [r * 1e7], "_b": [(1 - r) * 1e7]})
+
+
+def test_la_chaine_applique_la_borne_du_lemme_d_acceptation():
+    """Les deux contre-exemples de la relecture, dans la chaîne. (a) Une pièce lourde crue à 0,93 de la classe la moins
+    chère n'est plus acceptée : ce qu'une erreur coûterait en espérance (18,77 €) dépasse le coût d'une revue.
+    (b) Une pièce dont l'enjeu est sous le coût d'une revue n'est jamais envoyée en revue pour raison économique."""
+    classes, g = list(PRIX_K), C.Reglages()
+    docs = {"MPN-1": [{"origine": "site-a", "nature": "document", "classe": "K7", "texte": "Fiche."}]}
+
+    def resoudre(masse: float, fiabilite: float) -> dict:
+        with K.Cortex(":memory:") as cx:
+            return C.resoudre(cx, achetee("p1", "Module à préciser"), classes, PRIX_K, None, g, masse_annuelle_kg=masse, collecteur=Espion(docs),
+                              fiabilites=_document_de_fiabilite_connue(fiabilite), cout_traitement=TAU_K)
+
+    r = resoudre(100.0, 0.93)                                # (a) l'ancienne règle trouvait 2,10 € et acceptait
+    assert r["Classe retenue"] == "K7" and math.isclose(r["Probabilité"], 0.93, rel_tol=1e-6)
+    assert r["Statut"] == "à valider" and "une erreur coûterait plus" in r["Prochaine action"]
+    assert C.enjeu_residuel(100.0, r["_probabilites"], "K7", PRIX_K, TAU_K) >= g.cout_revue
+    r = resoudre(7.0, 0.905)                                 # (b) l'ancienne règle trouvait 7 × 0,095 × 8,25 = 5,49 € et envoyait en revue
+    assert r["Enjeu (€/an, borne)"] < g.cout_revue < 7.0 * 0.095 * (PRIX_K["K0"] + TAU_K)
+    assert r["Statut"] == "acceptée" and r["Prochaine action"].startswith("aucune")
+    for masse in (0.5, 2.0, 6.1, 7.0, 9.0, 12.0, 20.0, 40.0, 100.0, 1000.0):
+        for fiabilite in (0.905, 0.93, 0.97, 0.995):
+            r = resoudre(masse, fiabilite)
+            e = r["Enjeu (€/an, borne)"]
+            assert r["Classe retenue"] == "K7" and r["Probabilité"] >= g.seuil_acceptation
+            if e < g.cout_revue:                             # l'enjeu ne paie pas une revue : acceptée, quelle que soit la croyance sur les autres classes
+                assert r["Statut"] == "acceptée", (masse, fiabilite, r)
+            if r["Statut"] != "acceptée":                    # envoyée en revue : la borne, donc l'enjeu, atteint le coût d'une revue
+                assert "une erreur coûterait plus" in r["Prochaine action"] and e >= g.cout_revue
+                assert C.enjeu_residuel(masse, r["_probabilites"], "K7", PRIX_K, TAU_K) >= g.cout_revue
+
+
+def test_file_de_revue_raison_economique_et_enjeu_se_recoupent():
+    """Avec les a priori déclarés, sur toute une nomenclature. Une pièce lourde dont la règle et la déclaration du
+    fabricant disent « Plastique » (classe la moins chère) va en revue : les autres classes sont peu probables mais
+    valent cher. Une pièce de 20 kg par an déclarée « Plastique », d'enjeu 3,5 €, est acceptée. Dans la file, toute
+    pièce envoyée en revue pour raison économique « vaut une revue »."""
+    regles = pd.DataFrame({"Motif": ["capot"], "Classe": ["Plastique"]})
+    declaration = [{"origine": "fabricant", "nature": "déclaration fabricant", "classe": "Plastique", "texte": "Déclaration."}]
+    bom = pd.DataFrame([achetee("LOURD", "Capot arrière", "AC-1"), achetee("LEGER", "Support", "AC-2")])
+    with K.Cortex(":memory:") as cx:
+        t = C.traiter(cx, bom, CLASSES, PRIX, regles, masses={"LOURD": 1000.0, "LEGER": 20.0}, collecteur=Espion({"AC-1": declaration, "AC-2": declaration}))
+    res, file_ = t["Composition proposée"].set_index("PN"), t["File de revue"].set_index("PN")
+    assert res.at["LOURD", "Probabilité"] > 0.99 and res.at["LOURD", "Statut"] == "à valider"          # l'ancienne règle : 1000 × 0,0044 × 0,05 = 0,22 €, acceptée
+    assert "une erreur coûterait plus" in res.at["LOURD", "Prochaine action"]
+    assert math.isclose(res.at["LEGER", "Probabilité"], K.A_PRIORI_SOURCES["déclaration fabricant"])
+    assert math.isclose(res.at["LEGER", "Enjeu (€/an, borne)"], 20 * (0.95 * 0.05 + 0.0125 * (8.0 + 2.0 + 0.3)))   # 3,525 € : sous le coût d'une revue
+    assert res.at["LEGER", "Statut"] == "acceptée"                                                      # l'ancienne règle : 20 × 0,05 × 8 = 8 €, en revue
+    assert list(file_.index) == ["LOURD"] and file_.at["LOURD", "Vaut une revue"] == "oui"
+
+
 def test_un_document_n_est_jamais_lu_avec_les_regles():
     """La même règle appliquée à la description puis au document ne fait pas deux sources, et un mot-clé dans une
     déclaration ne vaut pas une classe déclarée : sans modèle, seul un document qui donne lui-même la classe compte."""
@@ -470,6 +627,41 @@ def test_regle_modifiee_ou_supprimee_ne_compte_pas_deux_fois():
     assert C.regles_invalides(pd.DataFrame({"Motif": ["(", "ok"], "Classe": ["a", "b"]}))[0].startswith("(")
 
 
+def test_analogie_et_regle_lisent_la_meme_description():
+    """L'analogie avec une pièce validée et la règle s'appuient sur le même texte, la description de la pièce : elles
+    portent la même base. D'accord, elles comptent pour une seule preuve, la plus fiable ; en désaccord, les deux
+    comptent. Comptées pour deux, une règle et une analogie d'accord suffisaient à faire accepter une classe."""
+    r1, r2 = K.A_PRIORI_SOURCES["règle"], K.A_PRIORI_SOURCES["analogie"]
+    with K.Cortex(":memory:") as cx:
+        cx.declarer(D, "a", "Gate driver board rev B")
+        cx.valider(D, "a", A, "Carte", "expert")
+        cx.affirmer(D, "p1", A, "Carte", "analogie", "analogie")              # affirmation d'un fichier antérieur, sans base : elle la reçoit au passage suivant
+        r = C.resoudre(cx, piece("p1", "Gate driver board rev D"), CLASSES, PRIX, REGLES, masse_annuelle_kg=1.0)
+        a = cx.affirmations(D, A, "p1").set_index("type_source")
+        assert set(a.index) == {"règle", "analogie"} and set(a["base"]) == {"description"} and set(a["valeur"]) == {"Carte"}
+        assert json.loads(a.at["analogie", "detail"]) == {"voisin": "a", "ressemblance": 1.0}
+        assert r["Preuves"] == 2 and r["Sources"] == "analogie, règle"         # les deux restent enregistrées et jugées par les validations
+        assert math.isclose(r["Probabilité"], r1) and r["Statut"] == "à valider"   # mais d'accord, elles ne valent que la règle seule
+        comptees_pour_deux = r1 * r2 / (r1 * r2 + (N - 1) * ((1 - r1) / (N - 1)) * ((1 - r2) / (N - 1)))
+        assert comptees_pour_deux >= C.Reglages().seuil_acceptation > r1       # sans la base commune, la classe aurait été acceptée (0,957)
+    with K.Cortex(":memory:") as cx:                         # en désaccord, les deux comptent
+        cx.declarer(D, "a", "Gate driver board rev B")
+        cx.valider(D, "a", A, "Câble", "expert")
+        r = C.resoudre(cx, piece("p1", "Gate driver board rev D"), CLASSES, PRIX, REGLES, masse_annuelle_kg=1.0)
+        carte, cable, autre = r1 * (1 - r2) / (N - 1), (1 - r1) / (N - 1) * r2, (1 - r1) / (N - 1) * (1 - r2) / (N - 1)
+        assert r["Classe retenue"] == "Carte" and math.isclose(r["Probabilité"], carte / (carte + cable + (N - 2) * autre))
+    with K.Cortex(":memory:") as cx:                         # trois lecteurs de la description d'accord : un seul compte, le plus fiable
+        cx.affirmer(D, "x", A, "Carte", "règle", "règle", base="description")
+        cx.affirmer(D, "x", A, "Carte", "analogie", "analogie", base="description")
+        cx.affirmer(D, "x", A, "Carte", "modèle : description", "description", base="description")
+        assert math.isclose(proba(cx)["probabilite"], r1)     # a priori déclarés : la règle
+        apprises = pd.DataFrame({"Type de source": ["règle", "analogie"], "_a": [0.5 * F0, 0.9 * F0], "_b": [0.5 * F0, 0.1 * F0]})
+        assert math.isclose(cx.croyance(D, "x", A, CLASSES, None, apprises)["probabilite"], 0.9)      # fiabilités apprises : l'analogie
+        cx.affirmer(D, "x", A, "Carte", "document", "site-a")                 # une source qui ne lit pas la description compte en plus
+        r3 = K.A_PRIORI_SOURCES["document"]
+        assert math.isclose(proba(cx)["probabilite"], r1 * r3 / (r1 * r3 + (N - 1) * ((1 - r1) / (N - 1)) * ((1 - r3) / (N - 1))))
+
+
 # ------------------------------------------------------------------ chaîne : pannes et entrées abîmées
 def test_second_passage_ne_repaie_rien():
     """Deux passages sur la même nomenclature : mêmes résultats, aucun nouvel appel au collecteur ni au modèle."""
@@ -494,15 +686,44 @@ def test_second_passage_ne_repaie_rien():
         t1 = C.traiter(cx, bom, CLASSES, PRIX, REGLES, masses=masses, collecteur=collecteur, modele=Modele())
         n1, journal1 = dict(appels), len(cx.journal(D))
         assert n1 == {"collecte": 2, "modele": 2} and t1["Notes"]["appels_au_modele"] == 2
+        c1 = t1["Notes"]["cumul_tous_passages"]
+        assert (c1["appels_au_modele"], c1["pieces_sans_appel_payant"]) == (2, 1) and math.isclose(c1["cout_des_acquisitions_eur"], 2 * 0.02 + 2 * 0.05)
+        assert math.isclose(c1["cout_des_acquisitions_eur"], t1["Notes"]["cout_des_acquisitions_eur"])     # au premier passage, cumul et passage se confondent
         t2 = C.traiter(cx, bom, CLASSES, PRIX, REGLES, masses=masses, collecteur=collecteur, modele=Modele())
         assert appels == n1 and len(cx.journal(D)) == journal1, "le second passage ne doit rien payer"
         assert t2["Notes"]["appels_au_modele"] == 0 and t2["Notes"]["cout_des_acquisitions_eur"] == 0.0
+        assert t2["Notes"]["pieces_sans_appel_payant"] == 3 and t2["Notes"]["cumul_tous_passages"] == c1   # les compteurs du passage retombent à zéro, pas le cumul
         cols = ["PN", "Classe retenue", "Statut", "Preuves"]
         pd.testing.assert_frame_equal(t1["Composition proposée"][cols], t2["Composition proposée"][cols])
         assert np.allclose(t1["Composition proposée"]["Probabilité"], t2["Composition proposée"]["Probabilité"], equal_nan=True)
         avant = appels["collecte"]
-        C.traiter(cx, bom.iloc[[0]], CLASSES, PRIX, REGLES, C.Reglages(recollecter=True), masses, collecteur, Modele())
+        t3 = C.traiter(cx, bom.iloc[[0]], CLASSES, PRIX, REGLES, C.Reglages(recollecter=True), masses, collecteur, Modele())
         assert appels["collecte"] == avant + 1                # sur demande, la recherche est refaite
+        c3 = t3["Notes"]["cumul_tous_passages"]              # le cumul porte sur les pièces de la nomenclature traitée : ici la seule A1, deux fois lue
+        assert (c3["appels_au_modele"], c3["pieces_sans_appel_payant"]) == (2, 0) and math.isclose(c3["cout_des_acquisitions_eur"], cx.depense(D, "A1"))
+
+
+def test_cumul_des_acquisitions_depuis_le_journal():
+    """Appels au modèle, coût et pièces sans acquisition payante, tous passages confondus : une panne du modèle n'est ni
+    un appel ni un coût, une collecte en panne est payée, et seules les pièces demandées comptent."""
+    with K.Cortex(":memory:") as cx:
+        cx.noter(D, "p1", "collecte", 0.02, "1 document(s)")
+        cx.noter(D, "p1", "lecture par le modèle", 0.0, "échec : Indisponible")
+        cx.noter(D, "p1", "lecture par le modèle", 0.05, "Carte")
+        cx.noter(D, "p1", "contrôle par le modèle", 0.03, "confirme")
+        cx.noter(D, "p2", "collecte", 0.02, "échec : TimeoutError")
+        cx.noter(D, "p3", "lecture de la description", 0.01, "sans réponse fondée | modèle | 0123456789ab")
+        cx.noter(D, "ailleurs", "lecture par le modèle", 0.05, "Carte")                 # pièce d'une autre nomenclature
+        cx.noter("autre domaine", "p1", "lecture par le modèle", 0.05, "Carte")
+        c = C.cumul_des_acquisitions(cx.journal(D), ["p1", "p2", "p3", "p4"])
+        assert c["appels_au_modele"] == 3 and c["pieces_sans_appel_payant"] == 1
+        assert math.isclose(c["cout_des_acquisitions_eur"], 0.13) and math.isclose(c["cout_des_acquisitions_eur"], sum(cx.depense(D, p) for p in ("p1", "p2", "p3", "p4")))
+        assert c["actions"] == {"collecte": 1, "contrôle par le modèle": 1, "lecture de la description": 1, "lecture par le modèle": 1}
+        assert sum(n for action, n in c["actions"].items() if action in C.ACTIONS_DU_MODELE) == c["appels_au_modele"]
+        tout = C.cumul_des_acquisitions(cx.journal(D), ["p1", "p2", "p3", "p4", "ailleurs"])
+        assert math.isclose(tout["cout_des_acquisitions_eur"], cx.bilan(D, A)["coût cumulé des acquisitions"])   # toutes les pièces du domaine : le total du cortex
+    for vide in (pd.DataFrame(), None):
+        assert C.cumul_des_acquisitions(vide, ["p1"]) == {"appels_au_modele": 0, "cout_des_acquisitions_eur": 0.0, "pieces_sans_appel_payant": 1, "actions": {}}
 
 
 def test_collecte_sans_modele_puis_avec_et_echec_repris():

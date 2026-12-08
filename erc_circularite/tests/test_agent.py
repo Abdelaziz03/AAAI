@@ -55,6 +55,35 @@ def test_nombres_et_nombres_non_fondes():
     assert AG.non_fondes("7 pièces", []) == [] and AG.non_fondes("12 pièces", []) == ["12"]
 
 
+PREUVES = ["Gain annuel : 42 361 € ; proportion 0.1534 ; masse 24665.49 kg ; 900 h ; 250 FRU/an ; 15 lots ; classe K7 ; pièce 74HC595 ; "
+           "ventilateur 120MM 24V ; réf. FRU-A100, P95 ; poste 12,5M€"]
+
+
+def test_nombre_colle_a_une_lettre_est_signale():
+    """Un nombre suivi d'une lettre sans espace (« 250k », « 1,5M€ », « 37x », « 3e5 ») n'est pas un nombre que le
+    contrôle sait vérifier : avant, il passait sans être vu. Il est signalé, même si le nombre seul est dans les preuves."""
+    for ecrit in ("250k", "1,5M€", "37x", "3e5"):
+        assert AG.nombres(ecrit) == [], ecrit                  # ce n'est toujours pas un nombre : « 1 » n'est pas lu dans « 1,5M€ »
+    assert AG.nombres_colles("250k ; 1,5M€ ; 37x ; 3e5 ; 12 250kg ; K7 ; rev.2 ; P95 ; FRU-A100") == [
+        ("250", "k", "250k"), ("1,5", "M", "1,5M"), ("37", "x", "37x"), ("3", "e5", "3e5"), ("12 250", "kg", "12 250kg")]
+    assert AG.non_fondes("Un gain de 250k, soit 1,5M€, 37x la mise et 3e5 unités.", PREUVES) == ["250k", "1,5M", "37x", "3e5"]   # « 250 » est pourtant dans les preuves
+    assert AG.non_fondes("250k puis 42 000 € puis 250k, enfin 13,5M.", PREUVES) == ["250k", "42 000", "13,5M"]              # dans l'ordre de la note, une fois chacun
+    assert AG.non_fondes("12 pièces", ["poste 12,5M€"]) == ["12"]                    # le début d'un nombre collé des preuves ne fonde pas « 12 »
+    assert AG.non_fondes("Le gain est de 42 361 €, soit 15,3 % ; 24 665 kg détournés en 900 h, en 3 étapes.", PREUVES) == []    # les écritures admises le restent
+
+
+def test_nombre_colle_identifiants_jetons_des_preuves_ordinaux_et_unites():
+    """Ce qui ne doit pas être signalé : un identifiant qui commence par une lettre (classe, référence) ; un jeton recopié
+    des preuves, à la casse près ; un ordinal ou une unité collée, qui se contrôlent comme le nombre seul."""
+    assert AG.non_fondes("Classe K7, pièce 74HC595, FRU-A100, P95, ventilateur 120mm 24V, rev.2, vis M4, poste 12,5M€.", PREUVES) == []
+    assert AG.non_fondes("Pièce 1N4148 et classe K9.", PREUVES) == ["1N4148"]        # une référence absente des preuves, si elle commence par un chiffre
+    assert AG.non_fondes("Le 1er poste, au 2e trimestre, en 3ème position, au 15e rang.", PREUVES) == []
+    assert AG.non_fondes("Au 16e rang, pour la 1,5e fois.", PREUVES) == ["16e", "1,5e"]   # l'ordinal se contrôle comme « 16 » ; « 1,5e » n'en est pas un
+    assert AG.non_fondes("900h de capacité, 24 665kg détournés, 5kg par pièce.", PREUVES) == []
+    assert AG.non_fondes("10kg par FRU en 0,6ans, soit 250K ou 5m€.", PREUVES) == ["10kg", "0,6ans", "250K", "5m"]    # ni « K » ni « m » ne sont des unités admises
+    assert not AG.UNITES_COLLEES & {"k", "K", "m", "M", "G", "Md", "x", "e"} and not AG.ORDINAUX & AG.UNITES_COLLEES
+
+
 def test_plan_fixe_sans_modele_note_entierement_fondee(cfg):
     r = AG.executer(cfg)
     assert r["mode"].startswith("plan fixe") and r["nombres_non_fondes"] == [] and r["appels_au_modele"] == 0
@@ -97,6 +126,9 @@ def test_nombre_invente_maintenu_signale_en_tete(cfg):
     note = lambda preuves, tour: f"## Recommandation\nGain de {gain(preuves)}, plus 987 654 € promis.\n"
     r = AG.executer(cfg, Scenario([{"outil": "indicateurs", "arguments": {}}, {"outil": "terminer", "arguments": {"constats": ["ok"]}}], note))
     assert r["nombres_non_fondes"] == ["987 654"] and "Attention : nombres absents des preuves" in r["note"] and "987 654" in r["note"].split("##")[0]
+    colle = lambda preuves, tour: f"## Recommandation\nGain de {gain(preuves)}, plus 250k€ promis au 1er semestre.\n"      # un nombre collé à une lettre
+    r = AG.executer(cfg, Scenario([{"outil": "indicateurs", "arguments": {}}, {"outil": "terminer", "arguments": {"constats": ["ok"]}}], colle))
+    assert r["nombres_non_fondes"] == ["250k"] and "250k" in r["note"].split("##")[0] and "note réécrite" in [j["quoi"] for j in r["journal"]]
 
 
 def test_pilote_defaillant_le_plan_fixe_termine(cfg):

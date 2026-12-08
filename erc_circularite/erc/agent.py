@@ -17,6 +17,8 @@ Ce qui tient l'ensemble :
     dossier fait déjà.
   - Tous les chiffres viennent des calculs du dossier. Un contrôle par programme, sans modèle, vérifie que chaque nombre
     de la note figure dans les preuves ; un nombre qui n'y est pas est signalé en tête de note, jamais laissé passer.
+    Un nombre collé à une lettre (« 250k », « 1,5M€ », « 3e5 »), dont le contrôle ne sait pas lire le suffixe, est
+    signalé lui aussi, sauf s'il figure tel quel dans les preuves. Ce que le contrôle ne voit pas est dit avec `non_fondes`.
   - Le modèle doit être privé (ce poste, ou une machine déclarée) : les tables qu'il lit sont vos données.
   - Le nombre de pas est borné, chaque pas est journalisé (artefacts/agent/Journal.jsonl), et une panne du modèle ne
     bloque rien : l'enchaînement se termine par le plan fixe.
@@ -33,7 +35,7 @@ import pandas as pd
 
 from . import modele as mod_modele
 from .config import ETAPES
-from .cortex import texte
+from .cortex import plier, texte
 
 PAS_MAX = 24
 TAILLE_RESULTAT = 1800                   # caractères rendus par un outil : assez pour décider, pas assez pour saturer le modèle
@@ -169,32 +171,82 @@ def appeler(s: Session, role: str, nom: str, arguments: dict | None = None) -> s
 
 # --------------------------------------------------------------------------- les nombres de la note doivent venir des preuves
 MOTIF_NOMBRE = re.compile(r"(?<![\w.,])(?:\d{1,3}(?:[   ]\d{3})+|\d+)(?:[.,]\d+)?(?![\w])")
+# Un nombre collé à une lettre (« 250k », « 1,5M€ », « 37x », « 3e5 ») : sa valeur dépend du suffixe, que le contrôle ne
+# sait pas lire. Ce n'est pas un nombre pour `nombres` ; `non_fondes` le signale. Un jeton qui commence par une lettre
+# (« K7 », « P95 », « FRU-A100 ») reste un identifiant, hors du contrôle.
+MOTIF_COLLE = re.compile(r"(?<![\w.,])((?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[.,]\d+)?)([^\W\d_]\w*)")
+# Deux suffixes qui ne changent pas la valeur, en listes fermées : le nombre se contrôle alors comme s'il était suivi
+# d'une espace. Les unités sont comparées avec leur casse (« g » n'est pas « G », et ni « k », ni « m », ni « M » n'y sont).
+ORDINAUX = frozenset(("er", "ers", "re", "res", "ere", "eres", "e", "es", "eme", "emes", "nd", "nds", "nde", "ndes", "d", "de"))
+UNITES_COLLEES = frozenset(("h", "min", "s", "j", "kg", "g", "mm", "cm", "km", "an", "ans", "mois"))
+
+
+def _valeur(ecriture: str) -> tuple:
+    """(valeur, nombre de décimales) d'un nombre écrit avec des espaces de milliers et une virgule ou un point décimal."""
+    net = re.sub("[ \u00a0\u202f]", "", ecriture).replace(",", ".")
+    return float(net), len(net.split(".")[1]) if "." in net else 0
+
+
+def _jetons(t) -> tuple:
+    """(nombres, nombres collés à une lettre) d'un texte, en correspondances. Le début d'un nombre collé (« 12 » dans
+    « 12,5M ») n'est pas un nombre à lui seul."""
+    t = texte(t)
+    colles = list(MOTIF_COLLE.finditer(t))
+    seuls = [m for m in MOTIF_NOMBRE.finditer(t) if not any(c.start() <= m.start() < c.end() for c in colles)]
+    return seuls, colles
 
 
 def nombres(t: str) -> list:
     """Nombres d'un texte, avec leur nombre de décimales : [(valeur, décimales, écriture)]. Les chiffres collés à des
-    lettres (« P95 », « FRU-A100 ») ne sont pas des nombres."""
-    out = []
-    for m in MOTIF_NOMBRE.finditer(texte(t)):
-        brut = m.group(0)
-        net = re.sub(r"[   ]", "", brut).replace(",", ".")
-        out.append((float(net), len(net.split(".")[1]) if "." in net else 0, brut))
-    return out
+    lettres (« P95 », « FRU-A100 », « 250k ») ne sont pas des nombres : voir `nombres_colles`."""
+    return [(*_valeur(m.group(0)), m.group(0)) for m in _jetons(t)[0]]
+
+
+def nombres_colles(t: str) -> list:
+    """Nombres collés à une lettre qui les suit : [(écriture du nombre, suffixe, écriture du jeton)]. « 1,5M€ » rend
+    (« 1,5 », « M », « 1,5M ») ; « K7 » et « rev.2 » ne rendent rien."""
+    return [(m.group(1), m.group(2), m.group(0)) for m in _jetons(t)[1]]
+
+
+def _cle_colle(jeton: str) -> str:
+    """Un jeton collé, pour le retrouver dans les preuves : sans espace de milliers, la virgule lue comme un point, sans
+    casse ni accent."""
+    return plier(re.sub("[ \u00a0\u202f]", "", jeton)).replace(",", ".")
 
 
 def non_fondes(note: str, preuves, ignorer_sous: int = 10) -> list:
-    """Nombres de la note absents des preuves. Un nombre est fondé s'il figure dans les preuves, tel quel, arrondi au
-    même nombre de décimales, ou en pourcentage d'une proportion. Les petits entiers (numéros de liste, comptes) sont
-    laissés de côté."""
-    connus = [v for v, _, _ in nombres("\n".join(preuves))]
-    out = []
-    for v, dec, brut in nombres(note):
+    """Nombres de la note absents des preuves, dans l'ordre de la note. Un nombre est fondé s'il figure dans les preuves,
+    tel quel, arrondi au même nombre de décimales, ou en pourcentage d'une proportion. Les petits entiers (numéros de
+    liste, comptes) sont laissés de côté.
+
+    Un nombre collé à une lettre (« 250k », « 1,5M€ », « 37x », « 3e5 ») ne peut pas être vérifié, le contrôle ne
+    sachant pas lire son suffixe : il est signalé, sauf si le même jeton figure dans les preuves (une référence ou une
+    description recopiée). Deux exceptions, en listes fermées : un ordinal (« 1er », « 2e ») et une unité collée
+    (« 900h », « 10kg ») se contrôlent comme le nombre seul.
+
+    Ce que le contrôle ne voit pas : un nombre écrit en lettres ; un multiplicateur écrit à part (« 5 M€ », « 3 millions »
+    ne sont lus que « 5 » et « 3 ») ; le sens de l'unité ; un chiffre précédé d'une lettre ou d'un point (« x37 », « .5 »)."""
+    source = "\n".join(texte(p) for p in preuves)
+    connus = [v for v, _, _ in nombres(source)]
+    tels_quels = {_cle_colle(j) for _, _, j in nombres_colles(source)}
+
+    def a_signaler(ecriture: str) -> bool:
+        v, dec = _valeur(ecriture)
         if dec == 0 and v < ignorer_sous:
-            continue
+            return False
         tol = 0.5 * 10 ** (-dec) + 1e-9
-        if not any(abs(p - v) <= tol or abs(100 * p - v) <= tol for p in connus):
-            out.append(brut)
-    return list(dict.fromkeys(out))
+        return not any(abs(p - v) <= tol or abs(100 * p - v) <= tol for p in connus)
+
+    seuls, colles = _jetons(note)
+    absents = [(m.start(), m.group(0)) for m in seuls if a_signaler(m.group(0))]       # (position dans la note, écriture)
+    for m in colles:
+        corps, suffixe = m.group(1), m.group(2)
+        if _cle_colle(m.group(0)) in tels_quels:
+            continue                                           # le même jeton est dans les preuves
+        lisible = suffixe in UNITES_COLLEES or (corps.isdigit() and plier(suffixe) in ORDINAUX)
+        if not lisible or a_signaler(corps):
+            absents.append((m.start(), m.group(0)))
+    return list(dict.fromkeys(ecriture for _, ecriture in sorted(absents)))
 
 
 # --------------------------------------------------------------------------- le pilote

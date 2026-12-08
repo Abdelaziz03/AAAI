@@ -4,7 +4,9 @@ Entrée : une liste Excel (code article, description, et si possible fabricant e
 Sortie : pour chaque pièce, la classe matière la plus probable, sa probabilité, les sources, un statut, et ce qu'il
 reste à faire. Tout est écrit dans le cortex (erc/cortex.py), qui garde les preuves et apprend la fiabilité des sources.
 
-La chaîne va du moins cher au plus cher et s'arrête dès que possible :
+La chaîne suit un ordre fixe et s'arrête dès que possible : les preuves gratuites, puis les actions payantes par coût
+croissant, sauf le contrôle (étape 6), moins cher qu'une lecture de document mais placé après elle parce qu'il porte
+sur un document déjà collecté :
 
   0  le cortex connaît déjà la pièce (validée par une personne)                      gratuit, aucun appel
   1  une règle sur la description                                                      gratuit
@@ -25,8 +27,17 @@ donc ce que rapporterait par an d'établir sa classe (docs/Formal_framework.md, 
     masse annuelle concernée × moyenne, sur les classes possibles, de (prix du recycleur + traitement évité)⁺
 
 Une pièce légère ou rare ne déclenche aucun appel payant : c'est ce qui réduit les appels au modèle au minimum.
-Une classe est ACCEPTÉE sans revue quand sa probabilité atteint le seuil et que ce qu'une erreur peut coûter reste
-sous le coût d'une revue ; les classes acceptées sont contrôlées par sondage (page de revue).
+Une classe est ACCEPTÉE sans revue quand sa probabilité atteint le seuil et que ce qu'une erreur coûterait en espérance
+reste sous le coût d'une revue :
+
+    masse annuelle concernée × somme, sur les classes autres que la retenue, de probabilité × (prix + traitement évité)⁺
+
+Cette borne (`enjeu_residuel`) ne dépasse jamais l'enjeu : une pièce dont l'enjeu est sous le coût d'une revue n'est
+jamais envoyée en revue pour cette raison. HYPOTHÈSE : traiter une pièce sous une mauvaise classe fait perdre au plus ce
+que sa vraie classe aurait rapporté (la pénalité d'un recycleur pour un bac contaminé n'est pas comptée). Quand
+l'enjeu est inconnu, la condition économique ne peut pas être évaluée et seule la probabilité décide. Une pièce dont
+la valeur la plus probable est hors du référentiel n'est jamais acceptée : elle va en revue quel que soit son enjeu.
+Les classes acceptées sont contrôlées par sondage (page de revue).
 
 Confidentialité. Aucun code article interne ni aucune description ne sort : une requête ne contient que le fabricant,
 sa référence et un type générique de pièce. Elle n'est émise que si le fabricant est nommé, n'est pas l'entreprise
@@ -94,6 +105,7 @@ LAISSEE = "laissée"                     # conclusion, dans le cortex, d'une pi�
 SANS_MODELE = ", sans modèle"           # marque, au journal, une collecte faite sans modèle pour lire les documents
 A_REPRENDRE = ", à reprendre"           # marque une collecte dont une lecture a échoué (panne du modèle) : à refaire
 TOLERANCE_SANS_PRIX = 0.01              # probabilité totale tolérée pour des classes de la liste dont le prix manque
+ACTIONS_DU_MODELE = ("lecture de la description", "lecture par le modèle", "contrôle par le modèle")   # actions du journal qui sont un appel au modèle
 COLS_RESULTAT = ["PN", "Description", "Classe retenue", "Probabilité", "Statut", "Sources", "Preuves", "Enjeu (€/an, borne)",
                  "Appels au modèle", "Coût des acquisitions (€)", "Prochaine action"]
 
@@ -236,13 +248,18 @@ def enjeu(masse_annuelle_kg, probabilites: dict, prix: dict, cout_traitement=0.0
 
 
 def enjeu_residuel(masse_annuelle_kg, probabilites: dict, retenue, prix: dict, cout_traitement=0.0) -> float:
-    """Ce qu'une erreur sur la classe retenue peut coûter par an, au plus : masse annuelle × probabilité que la classe
-    soit fausse × la meilleure valeur (prix + traitement évité)⁺ parmi les classes plausibles."""
+    """Ce qu'accepter la classe retenue sans revue peut coûter par an, en espérance, au plus (borne du lemme
+    d'acceptation) : masse annuelle × somme, sur les classes AUTRES que la retenue, de probabilité × (prix + traitement
+    évité)⁺. Si la vraie classe est une autre que la retenue, la pièce est mal triée et l'on perd au plus ce que la
+    vraie classe aurait rapporté. C'est l'enjeu moins le terme de la classe retenue : il ne dépasse jamais l'enjeu,
+    de sorte qu'une pièce dont l'enjeu est sous le coût d'une revue n'est jamais envoyée en revue pour cette raison.
+    Mêmes conventions que l'enjeu (valeurs nettes, case « hors référentiel » à 0, classes sans prix négligées sous
+    TOLERANCE_SANS_PRIX). Inconnu si la masse est inconnue, si aucune classe n'est retenue, ou si une classe plausible
+    de la liste n'a pas de prix."""
     v = _valeurs_nettes(probabilites, prix, cout_traitement)
     if masse_annuelle_kg is None or not np.isfinite(masse_annuelle_kg) or v is None or retenue is None:
         return float("nan")
-    plausibles = [x for c, (q, x) in v.items() if q >= 0.01 or c == retenue]
-    return float(masse_annuelle_kg * (1.0 - probabilites.get(retenue, 0.0)) * max(plausibles, default=0.0))
+    return float(masse_annuelle_kg * sum(q * x for c, (q, x) in v.items() if c != retenue))
 
 
 # --------------------------------------------------------------------------- chaîne d'acquisition pour une pièce
@@ -250,7 +267,11 @@ def preuves_gratuites(cx: mod_cortex.Cortex, piece: dict, regles, reglages: "Reg
     """Étapes 1 à 3 : règle sur la description, analogie avec une pièce validée, classement antérieur. Sans coût, et
     enregistrées même pour une pièce déjà validée : c'est en les comparant aux validations que le cortex apprend ce que
     vaut chaque type de source. Chacune a une origine fixe : une règle modifiée remplace ce qu'elle disait, une source
-    qui ne dit plus rien est retirée."""
+    qui ne dit plus rien est retirée.
+
+    La règle et l'analogie lisent le même texte, la description de la pièce : elles portent la même base
+    (« description »), comme la lecture de la description par le modèle privé. Quand elles disent la même classe, le
+    cortex n'en compte qu'une, la plus fiable ; quand elles se contredisent, les deux comptent (cortex.croyance)."""
     pn, desc = str(piece["PN"]), texte(piece.get("Description"))
     r = regle(desc, regles)
     if r:
@@ -260,7 +281,7 @@ def preuves_gratuites(cx: mod_cortex.Cortex, piece: dict, regles, reglages: "Reg
     voisins = cx.voisins(DOMAINE, ATTRIBUT, desc, k=1, seuil=reglages.seuil_analogie, sauf=pn)
     if voisins:
         voisin, s, classe = voisins[0]
-        cx.affirmer(DOMAINE, pn, ATTRIBUT, classe, "analogie", "analogie", {"voisin": voisin, "ressemblance": round(s, 3)})
+        cx.affirmer(DOMAINE, pn, ATTRIBUT, classe, "analogie", "analogie", {"voisin": voisin, "ressemblance": round(s, 3)}, base="description")
     else:
         cx.retirer(DOMAINE, pn, ATTRIBUT, "analogie")
     if texte(classement_anterieur).strip():
@@ -307,7 +328,9 @@ def resoudre(cx: mod_cortex.Cortex, piece: dict, classes, prix: dict, regles: pd
     risque = lambda b: enjeu_residuel(masse_annuelle_kg, b["probabilites"], b["retenue"], prix, cout_traitement)
 
     def acceptee(b) -> bool:
-        """Classe probable, dans le référentiel, et dont une erreur coûterait moins qu'une revue (ou d'enjeu inconnu)."""
+        """Classe appuyée par une preuve au moins, dans le référentiel, de probabilité au moins égale au seuil, et dont une
+        erreur coûterait en espérance moins qu'une revue (`enjeu_residuel`). Enjeu inconnu : la condition économique ne
+        peut pas être évaluée (la comparaison avec NaN est fausse), seule la probabilité décide."""
         return bool(b["preuves"]) and b["retenue"] != HORS and b["probabilite"] >= g.seuil_acceptation and not risque(b) >= g.cout_revue
 
     def permis(b, c: float) -> bool:
@@ -470,6 +493,25 @@ def importer_validations(cx: mod_cortex.Cortex, table: pd.DataFrame) -> int:
     return n
 
 
+def cumul_des_acquisitions(journal: pd.DataFrame, pns) -> dict:
+    """Acquisitions payées pour ces pièces, TOUS PASSAGES confondus, lues dans le journal du cortex. Les compteurs d'un
+    passage (« Appels au modèle », « Coût des acquisitions (€) ») retombent à zéro dès le second, puisqu'une action
+    payée n'est pas refaite : ils ne disent pas ce que la composition de ces pièces a coûté.
+
+    Un appel au modèle est une ligne du journal dont l'action est une lecture ou un contrôle par le modèle et qui n'est
+    pas une panne (résultat « échec… », notée sans coût). Le coût est la somme des coûts notés, collectes en panne
+    comprises, comme `Cortex.depense`. Une pièce « sans appel payant » n'a aucun coût au journal."""
+    pns = [str(p) for p in pns]
+    j = journal if isinstance(journal, pd.DataFrame) and len(journal) else pd.DataFrame(columns=["sujet", "action", "cout", "resultat"])
+    j = j[j["sujet"].astype(str).isin(set(pns))]
+    reussies = j[~j["resultat"].astype(str).str.startswith("échec")]
+    cout = j.assign(sujet=j["sujet"].astype(str)).groupby("sujet")["cout"].sum() if len(j) else pd.Series(dtype=float)
+    return {"appels_au_modele": int(reussies["action"].isin(ACTIONS_DU_MODELE).sum()),
+            "cout_des_acquisitions_eur": float(j["cout"].sum()) if len(j) else 0.0,
+            "pieces_sans_appel_payant": int(sum(1 for p in pns if not cout.get(p, 0.0) > 0)),
+            "actions": {str(a): int(n) for a, n in reussies["action"].value_counts().sort_index().items()}}
+
+
 def traiter(cx: mod_cortex.Cortex, bom: pd.DataFrame, classes, prix: dict, regles=None, reglages: Reglages | None = None,
             masses: dict | None = None, collecteur=None, modele=None, classement: dict | None = None, modele_controle=None,
             cout_traitement=0.0) -> dict:
@@ -516,11 +558,14 @@ def traiter(cx: mod_cortex.Cortex, bom: pd.DataFrame, classes, prix: dict, regle
     file_.insert(len(file_.columns), "Motif", "file")
     fiab = cx.fiabilites(DOMAINE, ATTRIBUT).drop(columns=["_a", "_b"])
     statuts = res["Statut"].value_counts().to_dict()
+    journal = cx.journal(DOMAINE)
+    # Les trois compteurs qui suivent sont ceux de CE passage ; « cumul_tous_passages » donne les mêmes depuis le journal.
     return {"Composition proposée": res, "File de revue": file_.reset_index(drop=True), "Fiabilité des sources": fiab,
-            "Journal des acquisitions": cx.journal(DOMAINE), "Croyances": croyances, "Fiabilités utilisées": fiab_figee,
+            "Journal des acquisitions": journal, "Croyances": croyances, "Fiabilités utilisées": fiab_figee,
             "Notes": {"pieces": len(res), "statuts": statuts, "appels_au_modele": int(res["Appels au modèle"].sum()),
                       "cout_des_acquisitions_eur": float(res["Coût des acquisitions (€)"].sum()),
                       "pieces_sans_appel_payant": int((res["Coût des acquisitions (€)"] == 0).sum()),
+                      "cumul_tous_passages": cumul_des_acquisitions(journal, res["PN"]),
                       "pieces_hors_referentiel": int(res["Classe retenue"].eq(HORS).sum()), "codes_article_repetes_ignores": doublons,
                       "classes": classes, "seuil_acceptation": g.seuil_acceptation, "couts_hypotheses_de_travail": {
                           "collecte": g.cout_collecte, "lecture par le modèle": g.cout_extraction, "contrôle par le modèle": g.cout_validation, "revue humaine": g.cout_revue},

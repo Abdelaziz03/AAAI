@@ -19,10 +19,12 @@ d'y brancher sa moyenne, de sorte que trois documents d'accord ne valent pas tro
 
 Règles qui tiennent le système honnête.
   1. Un modèle de langage est une source comme une autre, avec sa fiabilité apprise ; il n'est jamais la vérité.
-  2. Dix pages qui recopient la même fiche comptent pour une : une affirmation par (type de source, origine). Et deux
-     lecteurs du même texte (une règle et un modèle qui lisent la même description) ne font pas deux preuves quand ils
-     sont d'accord : les affirmations qui partagent une même BASE et disent la même valeur comptent pour une seule, la
-     plus fiable. S'ils se contredisent, les deux comptent.
+  2. Une origine compte une fois par type de source : une page relue, ou des pages auxquelles le collecteur donne la
+     même origine, font une seule affirmation. Des copies sous des origines différentes ne sont pas détectées : ce
+     sont des affirmations distinctes d'un même type, pondérées par sa fiabilité partagée. Et les lecteurs d'un même
+     texte (la règle, l'analogie avec une pièce validée et le modèle, qui lisent tous la description) ne font pas
+     plusieurs preuves quand ils sont d'accord : les affirmations qui partagent une même BASE et disent la même valeur
+     comptent pour une seule, la plus fiable. S'ils se contredisent, tous comptent.
   3. Sans preuve, pas de valeur : le sujet est « inconnu ».
   4. Une valeur affirmée hors de la liste de référence va dans la case « hors référentiel » : elle n'est ni perdue ni
      prise pour une valeur de la liste.
@@ -290,6 +292,10 @@ class Cortex:
         La fiabilité retenue est la moyenne des deux strates, pondérée par le nombre d'affirmations de ce type qui restent
         à juger dans chacune. Sans sujet restant, toutes les validations sont réunies. Les validations « choix » ne sont
         pas comptées : ni tirées au hasard ni exhaustives, elles ne disent rien de fiable sur les sources.
+
+        La loi Bêta rendue (colonnes « _a », « _b ») a cette fiabilité pour moyenne. Son poids est celui de l'a priori plus
+        les validations des strates qui ont encore des affirmations à juger : quand toute la file a été revue, la
+        fiabilité est celle de la strate du sondage seule, et les validations de la file n'ajoutent pas de poids.
         """
         v, motif = self.verites(domaine, attribut), self.motifs(domaine, attribut)
         a = self.affirmations(domaine, attribut)
@@ -312,9 +318,14 @@ class Cortex:
             if n_acc + n_file:
                 m_acc, m_file = (al + ks) / (al + be + ns), (al + kf) / (al + be + nf)
                 r = (n_acc * m_acc + n_file * m_file) / (n_acc + n_file)
+                # Poids de la loi Bêta. Quand une seule strate a encore des affirmations à juger (toute la file a été revue,
+                # par exemple), la fiabilité est la moyenne de cette strate seule : la loi porte le poids de ses seules
+                # validations, et c'est exactement sa loi a posteriori. Quand les deux strates en ont, la loi garde le poids de
+                # toutes les validations : c'est une CONVENTION, la moyenne pondérée de deux strates n'ayant pas une loi Bêta.
+                force = al + be + (ns if not n_file else nf if not n_acc else ns + nf)
             else:
                 r = (al + ks + kf) / (al + be + ns + nf)
-            force = al + be + ns + nf
+                force = al + be + ns + nf
             lignes.append({"Type de source": t, "A priori (hypothèse)": m0, "Affirmations vérifiées": len(juge), "Justes": int(juste.sum()),
                            "Fausses": len(juge) - int(juste.sum()), "dont par sondage": ns, "dont dans la file": nf, "Fiabilité": r,
                            "Poids des observations": len(juge) / (len(juge) + FORCE_A_PRIORI), "_a": r * force, "_b": (1 - r) * force})
