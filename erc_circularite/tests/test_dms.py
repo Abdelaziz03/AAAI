@@ -55,7 +55,10 @@ def classeur_jetes(dossier: Path, collectes: bool = True) -> Path:
 def classeur_aide(dossier: Path) -> Path:
     pv = pd.DataFrame({"Référence": ["C-1", "C-2", "C-3"], "Nature réelle": ["commande de puissance", None, None], "Fabricant": [None, None, "Fictif SA"],
                        "Données manquantes": ["prix recycleur, fiabilité", "prix recycleur, poids", None]})
-    fi = pd.DataFrame({"Lignes": [30, 12], "Première date": ["2022-01-05", "2022-06-01"], "Dernière date": ["2023-11-30", "2023-02-01"]})
+    fi = pd.DataFrame({"Base posée": ["B-1", "B-1", "B-2", "B-2"], "Pièce posée": ["Neuve", "Réparée (-R)", "Neuve", "Récupérée (-H)"], "Lignes": [30, 12, 40, 20],
+                       "elf_days = 0 (part)": [0.10, 0.50, 0.05, 0.25], "Description": ["Alimentation fictive", "Alimentation fictive", "Carte fictive", "Carte fictive"],
+                       "Dans nos FRU": [False, False, True, True], "Dans nos composants": [False, False, False, False],
+                       "Première date": ["2022-01-05", "2022-06-01", "2022-03-01", "2022-04-01"], "Dernière date": ["2023-11-30", "2023-02-01", "2023-01-01", "2023-05-01"]})
     lm = pd.DataFrame({"Élément": ["Quantités", "Poids"], "Contenu": ["Extractions du 01/01/2030 au 22/01/2030. Aucune projection.", "pesée"]})
     f = dossier / "aide.xlsx"
     with pd.ExcelWriter(f) as x:
@@ -117,7 +120,7 @@ def test_savoirs_a_capturer(tmp_path):
     assert s["composants"] == 3 and s["a_capturer"] == 4 and s["connus"] == 3 * len(dms.DETENTEURS) - 4
     assert s["manques"][0] == {"quoi": "prix recycleur", "n": 2, "qui": "recycleur, EHS"}
     assert s["nature_connue"] == 1 and s["fabricant_connu"] == 1
-    assert s["evenements_terrain"] == 42 and s["periode_terrain"] == "2022 à 2023"
+    assert s["evenements_terrain"] == 102 and s["periode_terrain"] == "2022 à 2023"
     assert s["periode"] == "Extractions du 01/01/2030 au 22/01/2030"
 
 
@@ -133,6 +136,28 @@ def test_memoire_lue_dans_la_base_de_connaissance(tmp_path):
     assert m["affirmations"] == 3 and m["validations"] == 2
     regle = {x["source"]: x for x in m["sources"]}["règle"]
     assert regle["verifiees"] == 2 and 0 < regle["fiabilite"] < regle["depart"]          # une erreur sur deux : la fiabilité baisse
+
+
+
+def test_risque_de_panne_lu_dans_les_pannes_terrain(tmp_path):
+    """Part des pannes au jour 0 selon l'état de la pièce à la pose : une moyenne pondérée par les pannes, jamais une
+    probabilité. Une pièce n'est montrée que si deux états comptent chacun assez de pannes."""
+    aide = classeur_aide(tmp_path)
+    f = dms._fiabilite(aide)
+    assert (f["pannes"], f["pannes_ici"], f["versions"], f["dans_composants"], f["seuil"]) == (102, 60, 4, 0, dms.SEUIL_PANNES)
+    etats = {e["etat"]: e for e in f["par_etat"]}
+    assert list(etats) == ["neuve", "reparee", "recuperee"] and etats["neuve"]["pannes"] == 70
+    assert etats["neuve"]["jour0"] == pytest.approx((30 * 0.10 + 40 * 0.05) / 70) and etats["reparee"]["jour0"] == pytest.approx(0.50)
+    assert [p["description"] for p in f["pieces"]] == ["Carte fictive"]                 # B-1 : la pièce réparée a moins de pannes que le seuil
+    assert f["pieces"][0]["ici"] and set(f["pieces"][0]["etats"]) == {"neuve", "recuperee"}
+    assert dms._fiabilite(None) is None and dms.calculer(classeur_jetes(tmp_path))["fiabilite"] is None
+    sans = tmp_path / "sans.xlsx"                                                        # feuille présente, colonnes absentes : rien, pas zéro
+    with pd.ExcelWriter(sans) as x:
+        pd.DataFrame({"Lignes": [3]}).to_excel(x, sheet_name="Fiabilite", index=False)
+    assert dms._fiabilite(sans) is None
+    d = dms.calculer(classeur_jetes(tmp_path), aide, langue="en")
+    page = dms.construire(d, tmp_path / "p.html").read_text(encoding="utf-8")
+    assert d["fiabilite"]["pieces"] and "Carte fictive" in page and 'id="voies"' in page and 'id="fiabilite"' in page and 'id="lecture"' in page
 
 
 def test_simulation_lue_dans_les_macros(tmp_path):

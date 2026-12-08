@@ -286,7 +286,7 @@ def calculer(jetes, aide=None, cortex=None, site: str = "", perimetre: str = "",
     hypotheses = {k: {**h, "libelle": dire(h["libelle"], langue), "source": dire(h["source"], langue)} for k, h in HYPOTHESES.items()}
     return {"langue": langue, "site": site, "perimetre": perimetre or (" and " if langue == "en" else " et ").join(ateliers),
             "genere_le": datetime.now().isoformat(timespec="minutes"),
-            "mesure": mesure, "flux": flux, "collectes": _collectes(jetes), "familles": familles, "risque": risque, "savoir": _savoir(aide, langue),
+            "mesure": mesure, "flux": flux, "collectes": _collectes(jetes), "familles": familles, "risque": risque, "savoir": _savoir(aide, langue), "fiabilite": _fiabilite(aide),
             "memoire": _memoire(cortex), "simulation": simulation, "hypotheses": hypotheses, "ambition": ambition or dire(AMBITION, langue),
             "etapes": [list(e) for e in etapes] if etapes else [[dire(a, langue), dire(b, langue)] for a, b in ETAPES],
             "demandes": list(demandes) if demandes else [dire(x, langue) for x in DEMANDES]}
@@ -323,6 +323,43 @@ def _collectes(jetes) -> dict | None:
         avant = par_mois.iloc[-24:-12]
         out["douze_mois_avant_kg"], out["mois_vides_avant"] = float(avant.sum()), int((avant <= 0).sum())
     return out
+
+
+ETATS_DE_POSE = (("neuve", "neuve"), ("réparée", "reparee"), ("récupérée", "recuperee"))   # début de « Pièce posée » -> clé de la page
+SEUIL_PANNES = 20                        # en dessous, une part de pannes au jour 0 ne dit rien : le point n'est pas tracé
+
+
+def _fiabilite(aide) -> dict | None:
+    """Pannes terrain selon l'état de la pièce à la pose (neuve, réparée, récupérée) : part des pannes survenue au jour 0.
+    C'est une part des pannes enregistrées, pas une probabilité de panne : le parc installé n'est pas dans le classeur.
+    None sans le classeur, sans la feuille ou sans ses colonnes."""
+    if aide is None or "Fiabilite" not in _feuilles(aide):
+        return None
+    fi = pd.read_excel(aide, sheet_name="Fiabilite")
+    if not {"Base posée", "Pièce posée", "Lignes", "elf_days = 0 (part)"} <= set(fi.columns):
+        return None
+    fi = fi.assign(n=pd.to_numeric(fi["Lignes"], errors="coerce"), j0=pd.to_numeric(fi["elf_days = 0 (part)"], errors="coerce")).dropna(subset=["n", "j0"])
+    fi = fi[fi["n"] > 0]
+    if fi.empty:
+        return None
+    fi["etat"] = [next((cle for debut, cle in ETATS_DE_POSE if str(x).strip().lower().startswith(debut)), None) for x in fi["Pièce posée"]]
+
+    def part(g):                                                 # la part d'un groupe est la moyenne des parts pondérée par les pannes
+        return {"pannes": int(g["n"].sum()), "jour0": float((g["n"] * g["j0"]).sum() / g["n"].sum())}
+
+    def vrai(colonne):
+        return fi[colonne].astype(str).str.strip().str.lower().isin(["true", "1", "oui", "vrai"]) if colonne in fi else pd.Series(False, index=fi.index)
+
+    ici, pieces = vrai("Dans nos FRU"), []
+    for base, g in fi[fi["etat"].notna()].groupby("Base posée"):
+        etats = {cle: part(g[g["etat"] == cle]) for _, cle in ETATS_DE_POSE if g.loc[g["etat"] == cle, "n"].sum() >= SEUIL_PANNES}
+        if len(etats) >= 2:                                      # une pièce n'est montrée que si deux états se comparent
+            nom = str(g["Description"].iloc[0]).strip() if "Description" in g and pd.notna(g["Description"].iloc[0]) else ""
+            pieces.append({"description": nom or str(base), "pannes": int(g["n"].sum()), "ici": bool(ici[g.index].any()), "etats": etats})
+    pieces.sort(key=lambda p: (not p["ici"], -p["pannes"]))
+    return {"pannes": int(fi["n"].sum()), "pannes_ici": int(fi.loc[ici, "n"].sum()), "versions": int(len(fi)),
+            "dans_composants": int(vrai("Dans nos composants").sum()) if "Dans nos composants" in fi else None, "seuil": SEUIL_PANNES,
+            "par_etat": [{"etat": cle, **part(fi[fi["etat"] == cle])} for _, cle in ETATS_DE_POSE if (fi["etat"] == cle).any()], "pieces": pieces[:8]}
 
 
 def _savoir(aide, langue: str = "fr") -> dict | None:

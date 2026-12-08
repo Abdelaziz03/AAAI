@@ -103,10 +103,55 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space:
 .etape b { display: block; }
 .etape em { font-style: normal; color: var(--texte3); font-size: 12px; }
 .etape span { color: var(--texte2); }
+.chaine { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px; }
+.maillon { position: relative; border: 1px solid var(--trait); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+.maillon em { font-style: normal; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--serie1-doux);
+  font-weight: 650; font-size: 12px; margin-bottom: 6px; }
+.maillon b { display: block; margin-bottom: 2px; }
+.maillon span { color: var(--texte2); }
+.maillon:not(:last-child)::after { content: ""; position: absolute; right: -19px; top: 50%; width: 9px; height: 9px; border-top: 2px solid var(--texte3); border-right: 2px solid var(--texte3);
+  transform: translateY(-50%) rotate(45deg); }
+.voies { display: grid; grid-template-columns: minmax(210px, 270px) 80px minmax(0, 1fr); align-items: stretch; }
+.voies .source { align-self: center; border: 1px solid var(--trait); border-radius: 10px; padding: 12px 14px; background: var(--fond); }
+.voies .source h3 { margin: 0 0 2px; }
+.voies .source .grand { font-size: 28px; font-weight: 650; letter-spacing: -.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.voies .source .lentilles { grid-template-columns: 1fr; gap: 6px; margin-top: 10px; }
+.voies .liens { position: relative; }
+.voies .liens svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.voies .liens path { fill: none; stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke: var(--serie1); }
+.voies .liens path.b { stroke: var(--serie2); stroke-dasharray: 5 6; } .voies .liens path.c { stroke: var(--serie3); }
+.voies .liste { display: grid; gap: 10px; grid-template-rows: repeat(3, 1fr); }
+.voie { border: 1px solid var(--trait); border-left: 5px solid var(--serie1); border-radius: 10px; padding: 10px 14px; }
+.voie.b { border-left-color: var(--serie2); border-left-style: dashed; } .voie.c { border-left-color: var(--serie3); }
+.voie .tete { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.voie .tete b { font-size: 15px; }
+.voie .tete small { color: var(--texte2); font-size: 12.5px; }
+.voies .quoi { color: var(--texte2); font-size: 13px; margin: 1px 0 0; }
+.lentilles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+.lentille { font-size: 12.5px; color: var(--texte2); min-width: 0; }
+.lentille em { font-style: normal; display: block; color: var(--texte3); font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; }
+.lentille b { display: block; color: var(--texte); font-size: 18px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; line-height: 1.25; }
+.lentille b .pastille { font-size: 13px; font-weight: 500; }
+.points { display: grid; gap: 9px; margin-top: 8px; }
+.rang { display: grid; grid-template-columns: minmax(120px, 30%) minmax(120px, 1fr) minmax(150px, 30%); gap: 12px; align-items: center; font-size: 13px; }
+.rang.tous { padding-bottom: 9px; border-bottom: 1px solid var(--trait); font-weight: 600; }
+.rang .nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rang .piste { position: relative; height: 16px; margin: 0 8px; }
+.rang .piste::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 2px; background: var(--trait); border-radius: 1px; }
+.rang .piste i { position: absolute; top: 1px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; border: 2px solid var(--carte); background: var(--texte3); }
+.rang .piste i.reparee { background: var(--serie2); } .rang .piste i.recuperee { background: var(--serie1); }
+.rang .val { color: var(--texte2); font-variant-numeric: tabular-nums; font-weight: 400; }
+.cle span.neuve::before { background: var(--texte3); border-radius: 50%; } .cle span.reparee::before { background: var(--serie2); border-radius: 50%; }
+.cle span.recuperee::before { background: var(--serie1); border-radius: 50%; }
+.echelle { display: grid; grid-template-columns: minmax(120px, 30%) minmax(120px, 1fr) minmax(150px, 30%); gap: 12px; font-size: 11.5px; color: var(--texte3); margin-top: 4px; }
+.echelle div { display: flex; justify-content: space-between; }
+@media (max-width: 900px) { .chaine { grid-template-columns: 1fr 1fr; gap: 10px; } .maillon:not(:last-child)::after { display: none; } .voies { grid-template-columns: 1fr; gap: 10px; } .voies .liens { display: none; }
+  .voies .liste { grid-template-rows: none; } .lentilles { grid-template-columns: 1fr 1fr; } .voies .source .lentilles { grid-template-columns: 1fr 1fr; }
+  .rang, .echelle { grid-template-columns: 1fr; gap: 3px; } .echelle div:first-child, .echelle div:last-child { display: none; } }
 ol.demandes { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
 footer { color: var(--texte3); font-size: 12px; padding-top: 4px; padding-bottom: 26px; }
 @media print { body { background: #fff; } .outils button { display: none; } .carte { box-shadow: none; break-inside: avoid; } }
-@media (max-width: 520px) { .deux { grid-template-columns: 1fr; } .barre { grid-template-columns: 1fr; } .tuile .grand { font-size: 32px; } header, main, footer { padding: 0 16px; } header { padding-top: 14px; } }
+@media (max-width: 520px) { .chaine { grid-template-columns: 1fr; } .deux { grid-template-columns: 1fr; } .barre { grid-template-columns: 1fr; } .tuile .grand { font-size: 32px; } header, main, footer { padding: 0 16px; } header { padding-top: 14px; } }
 </style>
 </head>
 <body>
@@ -122,7 +167,9 @@ footer { color: var(--texte3); font-size: 12px; padding-top: 4px; padding-bottom
 </header>
 <main>
   <p class="accroche" id="accroche"></p>
+  <article class="carte" id="lecture"></article>
   <section class="tuiles" id="tuiles"></section>
+  <article class="carte" id="voies"></article>
   <section class="deux">
     <article class="carte" id="valeur"></article>
     <article class="carte" id="flux"></article>
@@ -131,6 +178,7 @@ footer { color: var(--texte3); font-size: 12px; padding-top: 4px; padding-bottom
     <article class="carte" id="risque"></article>
     <article class="carte" id="savoir"></article>
   </section>
+  <article class="carte" id="fiabilite"></article>
   <article class="carte" id="apprend"></article>
   <article class="carte" id="scenario"></article>
   <section class="fin">
@@ -167,6 +215,32 @@ footer { color: var(--texte3); font-size: 12px; padding-top: 4px; padding-bottom
   "tuile_matieres_autre": " ou une autre matière de la liste européenne",
   "tuile_savoirs": "Savoirs à capturer",
   "tuile_savoirs_detail": "{0} déjà connues sur {1} · auprès des réparateurs, des ingénieurs terrain, de la finance",
+  "lecture_titre": "Comment lire ce tableau",
+  "lecture_chapeau": "Quatre étapes, de la benne à la décision. Chaque chiffre porte sa nature : mesuré, estimé, ou à obtenir.",
+  "lecture_pas": [["Ce que l'on jette", "pièces, kilogrammes et coût standard, relevés chaque semaine et recoupés avec la pesée des bacs"], ["Ce que savent les experts", "comment tester, comment réparer, ce que vaut la pièce : demandé une fois, gardé avec un nom et une date"], ["Trois voies par pièce", "réemployer, réparer, ou trier pour le recycleur : c'est l'expert qui décide"], ["Ce que cela rapporte", "des dollars, du carbone évité, moins de dépendance aux matières à risque, un risque de panne suivi"]],
+  "voies_titre": "Trois voies pour une pièce jetée",
+  "voies_chapeau": "Ce que chaque voie change en dollars, en carbone, en matières à risque et en risque de panne. Les montants estimés suivent le scénario modifiable plus bas.",
+  "voies_aide": "Une pièce jetée peut suivre trois voies : réemploi, réparation, tri pour le recycleur",
+  "voies_source": "Jeté chaque année",
+  "lentilles": ["Dollars", "Empreinte carbone", "Matières à risque", "Risque de panne"],
+  "source_details": ["au coût standard", "contenues dans les pièces électroniques jetées (leur fabrication)", "de la masse jetée contient une matière de la liste européenne"],
+  "voies": [["Réemployer", "La pièce est récupérée sur une unité scrapée, testée, puis reposée dans une réparation."], ["Réparer", "La pièce est réparée ou remise à neuf, puis reposée."], ["Trier et recycler", "Ce qui ne peut pas resservir est trié par famille et vendu au kilogramme à un recycleur."]],
+  "voies_parts": ["{0} des pièces électroniques (hypothèse)", "part à mesurer : coût de réparation inconnu", "{0} de la masse (hypothèse)"],
+  "voies_details": [["par an, à {0} du coût standard", "évitées par an : pas de pièce neuve à fabriquer", "restent en service : rien à racheter", "des pannes terrain des pièces récupérées ont lieu au jour 0 (neuves : {0})"], ["coût de réparation à obtenir de l'atelier et de la finance", "dépend de ce que la réparation remplace", "dépend du rendement de la réparation", "des pannes terrain des pièces réparées ont lieu au jour 0 (neuves : {0})"], ["par an, aux prix indicatifs du recycleur", "évitées par an par le recyclage", "de composants à matières listées confiés à un recycleur", "sans objet : la pièce ne ressert pas"]],
+  "voies_panne_absente": "à obtenir des données terrain",
+  "voies_note": "Le risque de panne est une part des pannes terrain enregistrées, pas une probabilité : voir la carte « Risque de panne ». La voie « réparer » n'a pas encore de chiffre parce que le coût de réparation manque pour tous les composants.",
+  "fiab_titre": "Risque de panne : ce que dit le terrain",
+  "fiab_chapeau": "{0} pannes terrain enregistrées{1}, selon que la pièce posée était neuve, réparée ou récupérée. Part de ces pannes survenue au jour 0 : un signal de panne précoce, pas encore une probabilité de panne.",
+  "fiab_absente": "Données de fiabilité terrain : à obtenir.",
+  "etats": {"neuve": "neuve", "reparee": "réparée", "recuperee": "récupérée"},
+  "fiab_toutes": "Toutes les pièces",
+  "fiab_bulle": "{0} : {1} de {2} pannes au jour 0",
+  "fiab_axe": "part des pannes terrain au jour 0",
+  "fiab_ici": "pannes sur des pièces des unités réparées ici ",
+  "fiab_composants": "composants jetés reliés à ces pannes{0} : la probabilité de panne par composant reste à obtenir",
+  "fiab_sur": " sur {0}",
+  "fiab_parc": "parc installé par pièce : à obtenir, pour passer d'une part des pannes à une probabilité de panne",
+  "fiab_note": "Lecture : sur 100 pannes terrain d'une pièce réparée, combien ont eu lieu le jour de la pose. Un point de moins de {0} pannes n'est pas tracé. Le sens exact du champ de durée reste à confirmer avec l'équipe fiabilité.",
   "valeur_titre": "D'où vient la valeur jetée",
   "valeur_chapeau": "Coût standard des composants jetés en un an, par famille ({0}). Le coût standard est une référence provisoire : ce n'est ni un prix de revente ni une valeur de réemploi.",
   "valeur_barre": "{0} pièces par an",
@@ -260,6 +334,32 @@ footer { color: var(--texte3); font-size: 12px; padding-top: 4px; padding-bottom
   "tuile_matieres_autre": " or another material on the EU list",
   "tuile_savoirs": "Know-how to capture",
   "tuile_savoirs_detail": "{0} of {1} already known · held by repair technicians, field engineers, finance",
+  "lecture_titre": "How to read this board",
+  "lecture_chapeau": "Four steps, from the bin to the decision. Every figure carries its nature: measured, estimated, or not yet known.",
+  "lecture_pas": [["What we throw away", "parts, kilograms and standard cost, recorded every week and cross-checked with the weighed bins"], ["What the experts know", "how to test, how to repair, what the part is worth: asked once, kept with a name and a date"], ["Three routes per part", "reuse, repair, or sort for the recycler: the expert decides"], ["What it yields", "dollars, carbon avoided, less dependence on risky materials, a failure risk that is tracked"]],
+  "voies_titre": "Three routes for a discarded part",
+  "voies_chapeau": "What each route changes in dollars, carbon, risky materials and failure risk. Estimated amounts follow the editable scenario further down.",
+  "voies_aide": "A discarded part can follow three routes: reuse, repair, sorting for the recycler",
+  "voies_source": "Discarded each year",
+  "lentilles": ["Dollars", "Carbon footprint", "Risky materials", "Failure risk"],
+  "source_details": ["at standard cost", "embodied in the discarded electronic parts (their manufacturing)", "of the discarded mass contains a material on the EU list"],
+  "voies": [["Reuse", "The part is taken from a scrapped unit, tested, and fitted again in a repair."], ["Repair", "The part is repaired or remanufactured, then fitted again."], ["Sort and recycle", "What cannot be used again is sorted by family and sold by the kilogram to a recycler."]],
+  "voies_parts": ["{0} of electronic parts (assumption)", "share to be measured: repair cost unknown", "{0} of the mass (assumption)"],
+  "voies_details": [["per year, at {0} of standard cost", "avoided per year: no new part to manufacture", "stay in service: nothing to buy again", "of field failures of harvested parts happen on day 0 (new parts: {0})"], ["repair cost to be obtained from the workshop and finance", "depends on what the repair replaces", "depends on the repair yield", "of field failures of repaired parts happen on day 0 (new parts: {0})"], ["per year, at indicative recycler prices", "avoided per year through recycling", "of components with listed materials handed to a recycler", "not applicable: the part is not used again"]],
+  "voies_panne_absente": "to be obtained from field data",
+  "voies_note": "Failure risk is a share of recorded field failures, not a probability: see the “Failure risk” card. The “repair” route has no figure yet because the repair cost is missing for every component.",
+  "fiab_titre": "Failure risk: what the field tells us",
+  "fiab_chapeau": "{0} field failures recorded{1}, by whether the fitted part was new, repaired or harvested. Share of these failures that happened on day 0: a sign of early failure, not yet a probability of failure.",
+  "fiab_absente": "Field reliability data: not yet known.",
+  "etats": {"neuve": "new", "reparee": "repaired", "recuperee": "harvested"},
+  "fiab_toutes": "All parts",
+  "fiab_bulle": "{0}: {1} of {2} failures on day 0",
+  "fiab_axe": "share of field failures on day 0",
+  "fiab_ici": "failures on parts of the units repaired here ",
+  "fiab_composants": "discarded components linked to these failures{0}: the probability of failure per component is still to be obtained",
+  "fiab_sur": " out of {0}",
+  "fiab_parc": "installed base per part: not yet known, needed to turn a share of failures into a probability of failure",
+  "fiab_note": "How to read: out of 100 field failures of a repaired part, how many happened on the day it was fitted. A point with fewer than {0} failures is not drawn. The exact meaning of the duration field is still to be confirmed with the reliability team.",
   "valeur_titre": "Where the discarded value comes from",
   "valeur_chapeau": "Standard cost of the components thrown away in one year, by family ({0}). Standard cost is a provisional reference: it is neither a resale price nor a reuse value.",
   "valeur_barre": "{0} parts per year",
@@ -441,6 +541,87 @@ footer { color: var(--texte3); font-size: 12px; padding-top: 4px; padding-bottom
     if (sv) z.appendChild(tuile(T.tuile_savoirs, "manque", nombre(sv.a_capturer), T.reponses, t("tuile_savoirs_detail", nombre(sv.connus), nombre(sv.connus + sv.a_capturer))));
   }
 
+  // ---------------------------------------------------------------- comment lire le tableau
+  function lecture() {
+    var c = entete("lecture", T.lecture_titre, T.lecture_chapeau);
+    c.appendChild(el("div", { class: "chaine" }, T.lecture_pas.map(function (p, i) {
+      return el("div", { class: "maillon" }, [el("em", { text: String(i + 1) }), el("b", { text: p[0] }), el("span", { text: p[1] })]);
+    })));
+  }
+
+  // ---------------------------------------------------------------- trois voies, et quatre lectures par voie
+  function mettre(modele, v) { return modele.replace("{0}", v === undefined || v === null ? "" : v); }
+  function lentille(i, grand, detail, nature) {                // grand à null : la valeur reste à obtenir
+    var tete = grand === null ? [pastille("manque")] : nature ? [grand + " ", pastille(nature)] : [grand];
+    return el("div", { class: "lentille" }, [el("em", { text: T.lentilles[i] }), el("b", {}, tete), el("span", { text: detail })]);
+  }
+  function voies() {
+    var c = entete("voies", T.voies_titre, T.voies_chapeau), m = D.mesure, r = D.risque, s = scenario(), f = D.fiabilite, j0 = {};
+    if (f) f.par_etat.forEach(function (e) { j0[e.etat] = e.jour0; });
+    function panne(etat, modele) {
+      return connu(j0[etat]) ? lentille(3, pourcent(j0[etat]), mettre(modele, pourcent(j0.neuve)), "mesure") : lentille(3, null, T.voies_panne_absente);
+    }
+    var source = el("div", { class: "source" }, [
+      el("h3", {}, [T.voies_source + " ", pastille("mesure")]),
+      el("div", { class: "grand", text: court(m.pieces_an) + " " + T.pieces }),
+      el("p", { class: "quoi", text: tonnes(m.kg_an) + " · " + D.perimetre }),
+      el("div", { class: "lentilles" }, [
+        lentille(0, court(m.usd_an) + " USD", T.source_details[0], "mesure"),
+        lentille(1, nombre(m.electronique_kg_an * H.co2_fabrication / 1000, 0) + " t CO₂e", T.source_details[1], "estime"),
+        lentille(2, r.total_kg ? pourcent(r.porteurs_kg / r.total_kg) : null, T.source_details[2], "mesure")
+      ])
+    ]);
+    var liens = svg("svg", { viewBox: "0 0 100 300", preserveAspectRatio: "none", role: "img", "aria-label": T.voies_aide });
+    [["M0,150 C55,150 45,50 100,50", "a"], ["M0,150 L100,150", "b"], ["M0,150 C55,150 45,250 100,250", "c"]].forEach(function (p) { liens.appendChild(svg("path", { d: p[0], class: p[1] })); });
+    var d = T.voies_details, parts = [mettre(T.voies_parts[0], pourcent(H.part_reemploi)), T.voies_parts[1], mettre(T.voies_parts[2], pourcent(H.part_triee))];
+    var contenus = [
+      [lentille(0, court(s.reemploi) + " €", mettre(d[0][0], pourcent(H.valeur_reemploi)), "estime"), lentille(1, nombre(s.co2Reemploi / 1000, 1) + " t CO₂e", d[0][1], "estime"),
+       lentille(2, tonnes(s.kgReemploi), d[0][2], "estime"), panne("recuperee", d[0][3])],
+      [lentille(0, null, d[1][0]), lentille(1, null, d[1][1]), lentille(2, null, d[1][2]), panne("reparee", d[1][3])],
+      [lentille(0, court(s.tri) + " €", d[2][0], "estime"), lentille(1, nombre(s.co2Tri / 1000, 1) + " t CO₂e", d[2][1], "estime"),
+       lentille(2, tonnes(r.porteurs_kg * H.part_triee), d[2][2], "estime"), lentille(3, "—", d[2][3])]
+    ];
+    var liste = el("div", { class: "liste" }, T.voies.map(function (v, i) {
+      return el("div", { class: "voie" + ["", " b", " c"][i] }, [
+        el("div", { class: "tete" }, [el("b", { text: (i + 1) + " · " + v[0] }), el("small", { text: parts[i] })]),
+        el("p", { class: "quoi", text: v[1] }),
+        el("div", { class: "lentilles" }, contenus[i])
+      ]);
+    }));
+    c.appendChild(el("div", { class: "voies" }, [source, el("div", { class: "liens" }, [liens]), liste]));
+    c.appendChild(el("p", { class: "note", text: T.voies_note }));
+  }
+
+  // ---------------------------------------------------------------- risque de panne : ce que dit le terrain
+  function fiabilite() {
+    var f = D.fiabilite, sv = D.savoir, periode = sv && sv.periode_terrain ? " (" + sv.periode_terrain + ")" : "";
+    var c = entete("fiabilite", T.fiab_titre, f ? t("fiab_chapeau", nombre(f.pannes), periode) : T.fiab_absente, f ? "mesure" : null);
+    if (!f) return;
+    var ordre = ["neuve", "reparee", "recuperee"], toutes = { description: T.fiab_toutes, etats: {} }, maxi = 0;
+    f.par_etat.forEach(function (e) { toutes.etats[e.etat] = e; });
+    var lignes = [toutes].concat(f.pieces);
+    lignes.forEach(function (l) { ordre.forEach(function (k) { if (l.etats[k]) maxi = Math.max(maxi, l.etats[k].jour0); }); });
+    maxi = Math.max(0.05, Math.ceil(maxi * 20) / 20);
+    c.appendChild(el("div", { class: "cle" }, ordre.filter(function (k) { return toutes.etats[k]; }).map(function (k) { return el("span", { class: k, text: T.etats[k] }); })));
+    c.appendChild(el("div", { class: "points" }, lignes.map(function (l, i) {
+      var presents = ordre.filter(function (k) { return l.etats[k]; });
+      return el("div", { class: "rang" + (i === 0 ? " tous" : "") }, [
+        el("div", { class: "nom", title: l.description, text: l.description }),
+        el("div", { class: "piste" }, presents.map(function (k) {
+          var e = l.etats[k];
+          return el("i", { class: k, style: "left:" + (100 * e.jour0 / maxi).toFixed(1) + "%", title: t("fiab_bulle", T.etats[k], pourcent(e.jour0), nombre(e.pannes)) });
+        })),
+        el("div", { class: "val", text: presents.map(function (k) { return T.etats[k] + " " + pourcent(l.etats[k].jour0); }).join(" · ") })
+      ]);
+    })));
+    c.appendChild(el("div", { class: "echelle" }, [el("div"), el("div", {}, [el("span", { text: pourcent(0) }), el("span", { text: T.fiab_axe }), el("span", { text: pourcent(maxi) })]), el("div")]));
+    var blocs = [compteur(nombre(f.pannes_ici), T.fiab_ici, "mesure")];
+    if (connu(f.dans_composants)) blocs.push(compteur(nombre(f.dans_composants), t("fiab_composants", sv ? t("fiab_sur", nombre(sv.composants)) : "")));
+    blocs.push(compteur(pastille("manque"), T.fiab_parc));
+    c.appendChild(el("div", { class: "compteurs" }, blocs));
+    c.appendChild(el("p", { class: "note", text: t("fiab_note", nombre(f.seuil)) }));
+  }
+
   // ---------------------------------------------------------------- valeur et flux
   function valeur() {
     var m = D.mesure, c = entete("valeur", T.valeur_titre, t("valeur_chapeau", D.perimetre), "mesure");
@@ -580,7 +761,7 @@ footer { color: var(--texte3); font-size: 12px; padding-top: 4px; padding-bottom
         if (!isFinite(v)) return;
         H[k] = Math.min(Math.max(v, h.min), h.max);
         try { localStorage.setItem(CLE, JSON.stringify(H)); } catch (e) { /* stockage refusé */ }
-        tuiles(); resume();
+        tuiles(); voies(); resume();
       });
       grille.appendChild(el("div", { class: "hypothese" }, [el("label", { for: "h-" + k, text: h.libelle }), el("div", { class: "saisie" }, [champ, el("span", { text: h.pourcent ? "%" : "" })]), el("div", { class: "source", text: h.source })]));
     });
@@ -589,7 +770,7 @@ footer { color: var(--texte3); font-size: 12px; padding-top: 4px; padding-bottom
     remise.addEventListener("click", function () {
       Object.keys(D.hypotheses).forEach(function (k) { H[k] = D.hypotheses[k].valeur; });
       try { localStorage.removeItem(CLE); } catch (e) { /* stockage refusé */ }
-      panneauScenario(); tuiles();
+      panneauScenario(); tuiles(); voies();
     });
     c.appendChild(el("div", { style: "margin-top:12px" }, [remise]));
     resume();
@@ -623,7 +804,7 @@ footer { color: var(--texte3); font-size: 12px; padding-top: 4px; padding-bottom
     var r = document.documentElement, sombre = r.getAttribute("data-theme") === "dark" || (!r.getAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
     r.setAttribute("data-theme", sombre ? "light" : "dark");
   });
-  accroche(); tuiles(); valeur(); flux(); risque(); savoir(); apprend(); panneauScenario(); route(); demandes();
+  accroche(); lecture(); tuiles(); voies(); valeur(); flux(); risque(); savoir(); fiabilite(); apprend(); panneauScenario(); route(); demandes();
   document.getElementById("pied").textContent = T.pied;
 })();
 </script>
