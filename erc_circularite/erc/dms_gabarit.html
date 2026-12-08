@@ -220,12 +220,9 @@ footer { color: var(--texte3); font-size: 12px; padding-top: 4px; padding-bottom
   "memoire_propositions": "propositions des sources gardées avec leur provenance ",
   "memoire_fiabilite": "fiabilité mesurée : {0} ({1} vérifications ; supposée {2})",
   "memoire_absente": "décisions d'experts enregistrées sur le site : la boucle démarre avec les premières validations des réparateurs",
-  "simu_erreur": "écart entre la fiabilité supposée des sources et la vraie, après trois tours de validation ",
-  "simu_acceptees": "pièces sur {0} classées sans déranger personne ",
   "simu_contre": "{0} contre {1}",
-  "simu_valeur": "de la valeur accessible, avec le système puis avec la revue humaine seule ",
-  "simu_inventes": "des nombres inventés par un modèle de langage sont signalés par un contrôle automatique ",
-  "apprend_note": "Les chiffres marqués « simulation » viennent d'essais sur des nomenclatures fictives : ils montrent le mécanisme, pas un résultat du site. Aucun modèle de langage n'a encore tourné sur les données réelles.",
+  "simu_valeur": "de la valeur accessible, avec le système puis avec la revue humaine seule, dans un essai sur des pièces fictives ",
+  "apprend_note": "Le chiffre marqué « simulation » vient d'un essai sur des nomenclatures fictives : il montre le mécanisme, pas un résultat du site. Aucun modèle de langage n'a encore tourné sur les données réelles.",
   "scenario_titre": "Scénario : ce que l'on suppose",
   "scenario_chapeau": "Les deux tuiles en pointillés se calculent avec ces hypothèses. Modifiez-les : tout se recalcule. Aucune n'est un résultat ; chacune dit d'où elle vient et ce qui la remplacera.",
   "scenario_resume": "Avec ces hypothèses : {0} de pièces électroniques réemployées et {1} triées par an, soit {2} € (réemploi {3} €, tri {4} €) et {5} t CO₂e évitées. Le réemploi porte sur {6} ; le tri sur la masse de tous les ateliers.",
@@ -316,12 +313,9 @@ footer { color: var(--texte3); font-size: 12px; padding-top: 4px; padding-bottom
   "memoire_propositions": "source statements kept with their provenance ",
   "memoire_fiabilite": "measured reliability: {0} ({1} checks; assumed {2})",
   "memoire_absente": "expert decisions recorded on site: the loop starts with the first validations by repair technicians",
-  "simu_erreur": "gap between the assumed and the true reliability of sources, after three validation rounds ",
-  "simu_acceptees": "parts out of {0} classified without asking anyone ",
   "simu_contre": "{0} vs {1}",
-  "simu_valeur": "of the reachable value, with the system and with human review alone ",
-  "simu_inventes": "of the numbers made up by a language model are flagged by an automatic check ",
-  "apprend_note": "Figures marked “simulation” come from tests on fictional bills of materials: they show the mechanism, not a site result. No language model has run on the real data yet.",
+  "simu_valeur": "of the reachable value, with the system and with human review alone, in a test on fictional parts ",
+  "apprend_note": "The figure marked “simulation” comes from a test on fictional bills of materials: it shows the mechanism, not a site result. No language model has run on the real data yet.",
   "scenario_titre": "Scenario: what we assume",
   "scenario_chapeau": "The two dashed tiles are computed from these assumptions. Change them: everything recalculates. None is a result; each says where it comes from and what will replace it.",
   "scenario_resume": "With these assumptions: {0} of electronic parts reused and {1} sorted per year, i.e. {2} € (reuse {3} €, sorting {4} €) and {5} t CO₂e avoided. Reuse covers {6}; sorting covers the mass of all workshops.",
@@ -568,12 +562,7 @@ footer { color: var(--texte3); font-size: 12px; padding-top: 4px; padding-bottom
     } else {
       blocs.push(compteur(pastille("manque"), T.memoire_absente));
     }
-    if (s) {
-      blocs.push(compteur(s.erreur_declaree + " → " + s.erreur_apprise, T.simu_erreur, "simule"));
-      blocs.push(compteur(s.acceptees_avant + " → " + s.acceptees_apres, t("simu_acceptees", s.pieces), "simule"));
-      blocs.push(compteur(t("simu_contre", s.valeur_budget, s.valeur_revue_seule), T.simu_valeur, "simule"));
-      blocs.push(compteur(s.nombres_inventes_signales, T.simu_inventes, "simule"));
-    }
+    if (s) blocs.push(compteur(t("simu_contre", s.valeur_budget, s.valeur_revue_seule), T.simu_valeur, "simule"));
     c.appendChild(el("div", { class: "compteurs" }, blocs));
     c.appendChild(el("p", { class: "note", text: T.apprend_note }));
   }

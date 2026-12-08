@@ -219,9 +219,10 @@ def simulation_des_macros(chemin, langue: str = "fr") -> dict | None:
         v = m.get(cle, "").replace("\\,", " ").replace("$", "").strip()
         v = v.replace("\\%", "%") if langue == "en" else v.replace("\\%", " %").replace(".", ",")
         return v or None
-    cles = {"erreur_declaree": "SynBoucleErrDeclaree", "erreur_apprise": "SynBoucleErrStrates", "acceptees_avant": "SynBoucleAccepteesUn",
-            "acceptees_apres": "SynBoucleAccepteesTrois", "pieces": "SynBouclePieces", "valeur_budget": "SynPolBudgetPart",
-            "valeur_revue_seule": "SynPolRevuePart", "revues": "SynPolBudgetRevues", "nombres_inventes_signales": "SynAncRappelInventes"}
+    # Un seul résultat est repris : la part de la valeur atteinte, avec la chaîne puis avec la revue seule. Son sens tient
+    # d'une graine à l'autre ; les autres compteurs des essais (pièces acceptées, écart de fiabilité, nombres signalés)
+    # dépendent trop du montage de l'essai pour être montrés à une direction.
+    cles = {"valeur_budget": "SynPolBudgetPart", "valeur_revue_seule": "SynPolRevuePart"}
     out = {k: net(v) for k, v in cles.items()}
     return out if all(out.values()) else None
 

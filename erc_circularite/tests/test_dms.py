@@ -138,14 +138,14 @@ def test_memoire_lue_dans_la_base_de_connaissance(tmp_path):
 def test_simulation_lue_dans_les_macros(tmp_path):
     assert dms.simulation_des_macros(tmp_path / "absent.tex") is None
     f = tmp_path / "macros.tex"
-    cles = ["SynBoucleErrDeclaree", "SynBoucleErrStrates", "SynBoucleAccepteesUn", "SynBoucleAccepteesTrois", "SynBouclePieces", "SynPolBudgetPart",
-            "SynPolRevuePart", "SynPolBudgetRevues", "SynAncRappelInventes"]
+    cles = ["SynPolBudgetPart", "SynPolRevuePart"]
     f.write_text("\n".join(f"\\newcommand{{\\{c}}}{{0.5\\%}}" for c in cles[:-1]), encoding="utf-8")
     assert dms.simulation_des_macros(f) is None                                          # une valeur manque : rien n'est affiché
     f.write_text("\n".join(f"\\newcommand{{\\{c}}}{{0.5\\%}}" for c in cles), encoding="utf-8")
-    assert dms.simulation_des_macros(f)["erreur_apprise"] == "0,5 %" and dms.simulation_des_macros(f, "en")["erreur_apprise"] == "0.5%"
+    assert dms.simulation_des_macros(f)["valeur_budget"] == "0,5 %" and dms.simulation_des_macros(f, "en")["valeur_budget"] == "0.5%"
     reelles = dms.simulation_des_macros(Path(dms.__file__).resolve().parent.parent / "papier" / "genere" / "macros.tex")
-    assert reelles and reelles["pieces"].isdigit()
+    # Seule la comparaison de valeur est montrée : les autres compteurs des essais ne quittent pas le papier.
+    assert reelles and set(reelles) == {"valeur_budget", "valeur_revue_seule"} and all(v.endswith("%") for v in reelles.values())
 
 
 def test_page_autonome(tmp_path):
