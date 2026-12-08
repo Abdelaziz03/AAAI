@@ -119,10 +119,10 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space:
 .voies .liens { position: relative; }
 .voies .liens svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .voies .liens path { fill: none; stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke: var(--serie1); }
-.voies .liens path.b { stroke: var(--serie2); stroke-dasharray: 5 6; } .voies .liens path.c { stroke: var(--serie3); }
+.voies .liens path.b { stroke: var(--serie2); } .voies .liens path.c { stroke: var(--serie3); }
 .voies .liste { display: grid; gap: 10px; grid-template-rows: repeat(3, 1fr); }
 .voie { border: 1px solid var(--trait); border-left: 5px solid var(--serie1); border-radius: 10px; padding: 10px 14px; }
-.voie.b { border-left-color: var(--serie2); border-left-style: dashed; } .voie.c { border-left-color: var(--serie3); }
+.voie.b { border-left-color: var(--serie2); } .voie.c { border-left-color: var(--serie3); }
 .voie .tete { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
 .voie .tete b { font-size: 15px; }
 .voie .tete small { color: var(--texte2); font-size: 12.5px; }
@@ -225,10 +225,10 @@ footer { color: var(--texte3); font-size: 12px; padding-top: 4px; padding-bottom
   "lentilles": ["Dollars", "Empreinte carbone", "Matières à risque", "Risque de panne"],
   "source_details": ["au coût standard", "contenues dans les pièces électroniques jetées (leur fabrication)", "de la masse jetée contient une matière de la liste européenne"],
   "voies": [["Réemployer", "La pièce est récupérée sur une unité scrapée, testée, puis reposée dans une réparation."], ["Réparer", "La pièce est réparée ou remise à neuf, puis reposée."], ["Trier et recycler", "Ce qui ne peut pas resservir est trié par famille et vendu au kilogramme à un recycleur."]],
-  "voies_parts": ["{0} des pièces électroniques (hypothèse)", "part à mesurer : coût de réparation inconnu", "{0} de la masse (hypothèse)"],
-  "voies_details": [["par an, à {0} du coût standard", "évitées par an : pas de pièce neuve à fabriquer", "restent en service : rien à racheter", "des pannes terrain des pièces récupérées ont lieu au jour 0 (neuves : {0})"], ["coût de réparation à obtenir de l'atelier et de la finance", "dépend de ce que la réparation remplace", "dépend du rendement de la réparation", "des pannes terrain des pièces réparées ont lieu au jour 0 (neuves : {0})"], ["par an, aux prix indicatifs du recycleur", "évitées par an par le recyclage", "de composants à matières listées confiés à un recycleur", "sans objet : la pièce ne ressert pas"]],
+  "voies_parts": ["{0} des pièces électroniques (hypothèse)", "{0} des pièces électroniques (hypothèse)", "{0} de la masse (hypothèse)"],
+  "voies_details": [["par an, à {0} du coût standard", "évitées par an : pas de pièce neuve à fabriquer", "restent en service : rien à racheter", "des pannes terrain des pièces récupérées ont lieu au jour 0 (neuves : {0})"], ["par an au MMICV ({0} du coût standard), avant coût de réparation", "à obtenir : dépend de ce que la réparation remplace", "restent en service si la réparation réussit", "des pannes terrain des pièces réparées ont lieu au jour 0 (neuves : {0})"], ["par an, aux prix indicatifs du recycleur", "évitées par an par le recyclage", "de composants à matières listées confiés à un recycleur", "sans objet : la pièce ne ressert pas"]],
   "voies_panne_absente": "à obtenir des données terrain",
-  "voies_note": "Le risque de panne est une part des pannes terrain enregistrées, pas une probabilité : voir la carte « Risque de panne ». La voie « réparer » n'a pas encore de chiffre parce que le coût de réparation manque pour tous les composants.",
+  "voies_note": "Le risque de panne est une part des pannes terrain enregistrées, pas une probabilité : voir la carte « Risque de panne ». La voie « réparer » est chiffrée au prix du MMICV, avant coût de réparation : ce coût manque encore pour tous les composants, donc ce montant n'entre pas dans le total récupérable.",
   "fiab_titre": "Risque de panne : ce que dit le terrain",
   "fiab_chapeau": "{0} pannes terrain enregistrées{1}, selon que la pièce posée était neuve, réparée ou récupérée. Part de ces pannes survenue au jour 0 : un signal de panne précoce, pas encore une probabilité de panne.",
   "fiab_absente": "Données de fiabilité terrain : à obtenir.",
@@ -344,10 +344,10 @@ footer { color: var(--texte3); font-size: 12px; padding-top: 4px; padding-bottom
   "lentilles": ["Dollars", "Carbon footprint", "Risky materials", "Failure risk"],
   "source_details": ["at standard cost", "embodied in the discarded electronic parts (their manufacturing)", "of the discarded mass contains a material on the EU list"],
   "voies": [["Reuse", "The part is taken from a scrapped unit, tested, and fitted again in a repair."], ["Repair", "The part is repaired or remanufactured, then fitted again."], ["Sort and recycle", "What cannot be used again is sorted by family and sold by the kilogram to a recycler."]],
-  "voies_parts": ["{0} of electronic parts (assumption)", "share to be measured: repair cost unknown", "{0} of the mass (assumption)"],
-  "voies_details": [["per year, at {0} of standard cost", "avoided per year: no new part to manufacture", "stay in service: nothing to buy again", "of field failures of harvested parts happen on day 0 (new parts: {0})"], ["repair cost to be obtained from the workshop and finance", "depends on what the repair replaces", "depends on the repair yield", "of field failures of repaired parts happen on day 0 (new parts: {0})"], ["per year, at indicative recycler prices", "avoided per year through recycling", "of components with listed materials handed to a recycler", "not applicable: the part is not used again"]],
+  "voies_parts": ["{0} of electronic parts (assumption)", "{0} of electronic parts (assumption)", "{0} of the mass (assumption)"],
+  "voies_details": [["per year, at {0} of standard cost", "avoided per year: no new part to manufacture", "stay in service: nothing to buy again", "of field failures of harvested parts happen on day 0 (new parts: {0})"], ["per year at MMICV ({0} of standard cost), before repair cost", "to be obtained: depends on what the repair replaces", "stay in service if the repair succeeds", "of field failures of repaired parts happen on day 0 (new parts: {0})"], ["per year, at indicative recycler prices", "avoided per year through recycling", "of components with listed materials handed to a recycler", "not applicable: the part is not used again"]],
   "voies_panne_absente": "to be obtained from field data",
-  "voies_note": "Failure risk is a share of recorded field failures, not a probability: see the “Failure risk” card. The “repair” route has no figure yet because the repair cost is missing for every component.",
+  "voies_note": "Failure risk is a share of recorded field failures, not a probability: see the “Failure risk” card. The “repair” route is priced at MMICV, before repair cost: that cost is still missing for every component, so this amount is not added to the recoverable total.",
   "fiab_titre": "Failure risk: what the field tells us",
   "fiab_chapeau": "{0} field failures recorded{1}, by whether the fitted part was new, repaired or harvested. Share of these failures that happened on day 0: a sign of early failure, not yet a probability of failure.",
   "fiab_absente": "Field reliability data: not yet known.",
@@ -510,7 +510,8 @@ footer { color: var(--texte3); font-size: 12px; padding-top: 4px; padding-bottom
     var tri = trie(f.cartes) * H.prix_cartes + trie(f.cables) * H.prix_cables + trie(f.autres) * H.prix_autres + trie(f.metaux) * H.prix_metaux;
     var co2Tri = trie(f.cartes + f.cables + f.autres) * H.co2_recyclage_deee + trie(f.metaux) * H.co2_recyclage_metaux;
     var co2Reemploi = kgReemploi * H.co2_fabrication;
-    return { reemploi: reemploi, tri: tri, euros: reemploi + tri, co2Tri: co2Tri, co2Reemploi: co2Reemploi, co2: co2Tri + co2Reemploi, kgReemploi: kgReemploi, kgTrie: trie(f.cartes + f.cables + f.autres + f.metaux) };
+    var reparation = m.electronique_usd_an * H.part_reparation * H.valeur_reparation * H.change;     // avant coût de réparation : hors du total
+    return { reemploi: reemploi, tri: tri, euros: reemploi + tri, co2Tri: co2Tri, co2Reemploi: co2Reemploi, co2: co2Tri + co2Reemploi, kgReemploi: kgReemploi, reparation: reparation, kgReparation: m.electronique_kg_an * H.part_reparation, kgTrie: trie(f.cartes + f.cables + f.autres + f.metaux) };
   }
 
   // ---------------------------------------------------------------- accroche : ce que dit le tableau, en une phrase
@@ -573,11 +574,11 @@ footer { color: var(--texte3); font-size: 12px; padding-top: 4px; padding-bottom
     ]);
     var liens = svg("svg", { viewBox: "0 0 100 300", preserveAspectRatio: "none", role: "img", "aria-label": T.voies_aide });
     [["M0,150 C55,150 45,50 100,50", "a"], ["M0,150 L100,150", "b"], ["M0,150 C55,150 45,250 100,250", "c"]].forEach(function (p) { liens.appendChild(svg("path", { d: p[0], class: p[1] })); });
-    var d = T.voies_details, parts = [mettre(T.voies_parts[0], pourcent(H.part_reemploi)), T.voies_parts[1], mettre(T.voies_parts[2], pourcent(H.part_triee))];
+    var d = T.voies_details, parts = [mettre(T.voies_parts[0], pourcent(H.part_reemploi)), mettre(T.voies_parts[1], pourcent(H.part_reparation)), mettre(T.voies_parts[2], pourcent(H.part_triee))];
     var contenus = [
       [lentille(0, court(s.reemploi) + " €", mettre(d[0][0], pourcent(H.valeur_reemploi)), "estime"), lentille(1, nombre(s.co2Reemploi / 1000, 1) + " t CO₂e", d[0][1], "estime"),
        lentille(2, tonnes(s.kgReemploi), d[0][2], "estime"), panne("recuperee", d[0][3])],
-      [lentille(0, null, d[1][0]), lentille(1, null, d[1][1]), lentille(2, null, d[1][2]), panne("reparee", d[1][3])],
+      [lentille(0, court(s.reparation) + " €", mettre(d[1][0], pourcent(H.valeur_reparation)), "estime"), lentille(1, null, d[1][1]), lentille(2, tonnes(s.kgReparation), d[1][2], "estime"), panne("reparee", d[1][3])],
       [lentille(0, court(s.tri) + " €", d[2][0], "estime"), lentille(1, nombre(s.co2Tri / 1000, 1) + " t CO₂e", d[2][1], "estime"),
        lentille(2, tonnes(r.porteurs_kg * H.part_triee), d[2][2], "estime"), lentille(3, "—", d[2][3])]
     ];
